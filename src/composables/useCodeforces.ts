@@ -7,11 +7,7 @@ export interface CfUserInfo {
   maxRating: number | null
   rank: string
   maxRank: string
-  contribution: number
-  friendOfCount: number
-  titlePhoto?: string
 }
-
 export interface CfRatingPoint {
   contestId: number
   contestName: string
@@ -21,280 +17,179 @@ export interface CfRatingPoint {
   delta: number
   updatedAt: number
 }
-
 export interface CfSubmissionItem {
   id: number
   contestId?: number
   problemIndex: string
   problemName: string
   problemRating?: number
-  tags: string[]
   verdict: string
-  verdictShort: 'AC' | 'WA' | 'TLE' | 'MLE' | 'RE' | 'CE' | 'OTHER'
-  language: string
+  verdictShort: string
   createdAt: number
   url: string
 }
-
-interface CfCachedPayload {
+interface CfCache {
   user: CfUserInfo
   history: CfRatingPoint[]
   submissions: CfSubmissionItem[]
   savedAt: number
 }
-
-interface CfApiUserRaw {
-  handle?: string
-  rating?: number
-  maxRating?: number
-  rank?: string
-  maxRank?: string
-  contribution?: number
-  friendOfCount?: number
-  titlePhoto?: string
-}
-
-interface CfApiRatingRaw {
-  contestId: number
-  contestName: string
-  rank: number
-  ratingUpdateTimeSeconds: number
-  oldRating: number
-  newRating: number
-}
-
-interface CfApiSubmissionRaw {
+type RawRating = Omit<CfRatingPoint, 'delta' | 'updatedAt'> & { ratingUpdateTimeSeconds: number }
+type RawSubmission = {
   id: number
   contestId?: number
   creationTimeSeconds: number
-  programmingLanguage: string
   verdict?: string
-  problem: {
-    contestId?: number
-    index: string
-    name: string
-    rating?: number
-    tags?: string[]
-  }
+  problem: { contestId?: number; index: string; name: string; rating?: number }
 }
 
 const CACHE_KEY = 'tfgkk:cf-dashboard:v2'
 const CACHE_TTL = 15 * 60 * 1000
+const VERDICTS: Record<string, string> = {
+  OK: 'AC',
+  WRONG_ANSWER: 'WA',
+  TIME_LIMIT_EXCEEDED: 'TLE',
+  MEMORY_LIMIT_EXCEEDED: 'MLE',
+  RUNTIME_ERROR: 'RE',
+  COMPILATION_ERROR: 'CE',
+}
+const RANKS: Record<string, [string, string]> = {
+  unrated: ['Unrated · 未定级', '#8a8696'],
+  newbie: ['Newbie · 灰名', '#8a8696'],
+  pupil: ['Pupil · 绿名', '#3ea66b'],
+  specialist: ['Specialist · 青名', '#2ea3a8'],
+  expert: ['Expert · 蓝名', '#4c7be8'],
+  'candidate master': ['Candidate Master · 紫名', '#a855c9'],
+  master: ['Master · 橙名', '#e08d3c'],
+  'international master': ['Int. Master · 深橙', '#db772b'],
+  grandmaster: ['Grandmaster · 红名', '#e05263'],
+  'international grandmaster': ['Int. Grandmaster · 深红', '#d9384a'],
+  'legendary grandmaster': ['Legendary GM · 黑红', '#b82538'],
+}
+/** CF 段位分界线，与 TIER_COLORS 一一对应（低于首个分界为灰名） */
+export const TIERS = [1200, 1400, 1600, 1900, 2100, 2400]
+const TIER_COLORS = ['#8a8696', '#3ea66b', '#2ea3a8', '#4c7be8', '#a855c9', '#e08d3c', '#e05263']
 
+export const getRatingColor = (rating?: number | null) =>
+  rating == null ? '#9c8aa5' : TIER_COLORS[TIERS.filter(t => rating >= t).length]!
+export const signed = (n: number) => (n >= 0 ? `+${n}` : n)
+export function fmtDate(ms: number) {
+  const d = new Date(ms)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+function getRankMeta(rank?: string | null) {
+  if (!rank) return { label: '暂无段位', color: '#9c8aa5' }
+  const [label, color] = RANKS[rank.trim().toLowerCase()] ?? [rank, '#b876a2']
+  return { label, color }
+}
+
+// 模块级单例：多个面板共享同一份数据，只自动拉取一次
 const user = ref<CfUserInfo | null>(null)
 const history = ref<CfRatingPoint[]>([])
 const submissions = ref<CfSubmissionItem[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
-const lastUpdated = ref<number | null>(null)
 let hasFetchedOnce = false
 
-const RANK_META: Record<string, { label: string; color: string }> = {
-  unrated: { label: 'Unrated · 未定级', color: '#8a8696' },
-  newbie: { label: 'Newbie · 灰名', color: '#8a8696' },
-  pupil: { label: 'Pupil · 绿名', color: '#3ea66b' },
-  specialist: { label: 'Specialist · 青名', color: '#2ea3a8' },
-  expert: { label: 'Expert · 蓝名', color: '#4c7be8' },
-  'candidate master': { label: 'Candidate Master · 紫名', color: '#a855c9' },
-  master: { label: 'Master · 橙名', color: '#e08d3c' },
-  'international master': { label: 'Int. Master · 深橙', color: '#db772b' },
-  grandmaster: { label: 'Grandmaster · 红名', color: '#e05263' },
-  'international grandmaster': { label: 'Int. Grandmaster · 深红', color: '#d9384a' },
-  'legendary grandmaster': { label: 'Legendary GM · 黑红', color: '#b82538' },
-}
-
-export function getRankMeta(rank?: string | null) {
-  if (!rank) return { label: '暂无段位', color: '#9c8aa5' }
-  const normalized = rank.trim().toLowerCase()
-  return (
-    RANK_META[normalized] ?? {
-      label: rank,
-      color: '#b876a2',
-    }
-  )
-}
-
-export function getRatingColor(rating?: number | null) {
-  if (rating == null) return '#9c8aa5'
-  if (rating < 1200) return '#8a8696'
-  if (rating < 1400) return '#3ea66b'
-  if (rating < 1600) return '#2ea3a8'
-  if (rating < 1900) return '#4c7be8'
-  if (rating < 2100) return '#a855c9'
-  if (rating < 2400) return '#e08d3c'
-  return '#e05263'
-}
-
-function mapVerdict(verdict?: string): CfSubmissionItem['verdictShort'] {
-  switch (verdict) {
-    case 'OK':
-      return 'AC'
-    case 'WRONG_ANSWER':
-      return 'WA'
-    case 'TIME_LIMIT_EXCEEDED':
-      return 'TLE'
-    case 'MEMORY_LIMIT_EXCEEDED':
-      return 'MLE'
-    case 'RUNTIME_ERROR':
-      return 'RE'
-    case 'COMPILATION_ERROR':
-      return 'CE'
-    default:
-      return 'OTHER'
-  }
-}
-
-function readCache(): CfCachedPayload | null {
+function readCache(): CfCache | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as CfCachedPayload
-    if (!parsed || typeof parsed !== 'object' || !parsed.user || !Array.isArray(parsed.history)) {
-      return null
-    }
-    return parsed
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as CfCache | null
+    return c && typeof c === 'object' && c.user && Array.isArray(c.history) ? c : null
   } catch {
     return null
   }
 }
 
-function writeCache(payload: CfCachedPayload) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(payload))
-  } catch {
-    // 忽略本地存储写入失败
-  }
-}
-
-async function fetchJson<T>(url: string, signal: AbortSignal): Promise<T> {
-  const res = await fetch(url, { signal })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const json = (await res.json()) as { status: string; result?: T; comment?: string }
-  if (json.status !== 'OK' || json.result === undefined) {
-    throw new Error(json.comment ?? 'CF API 返回异常')
-  }
-  return json.result
+function applyData(c: CfCache) {
+  user.value = c.user
+  history.value = c.history
+  submissions.value = c.submissions
 }
 
 export function useCodeforces() {
   const handle = competitiveConfig.codeforcesHandle
 
-  async function load(force = false) {
+  async function load(force: boolean) {
     if (loading.value) return
-
     const cached = readCache()
-    if (!force && cached && Date.now() - cached.savedAt < CACHE_TTL) {
-      user.value = cached.user
-      history.value = cached.history
-      submissions.value = cached.submissions
-      lastUpdated.value = cached.savedAt
+    if (cached && !force && Date.now() - cached.savedAt < CACHE_TTL) {
+      applyData(cached)
       error.value = null
       return
     }
-
-    if (cached && !user.value) {
-      user.value = cached.user
-      history.value = cached.history
-      submissions.value = cached.submissions
-      lastUpdated.value = cached.savedAt
-    }
-
+    if (cached && !user.value) applyData(cached)
     loading.value = true
     error.value = null
 
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 8000)
+    const api = async <T>(query: string): Promise<T> => {
+      const res = await fetch(`https://codeforces.com/api/${query}`, { signal: controller.signal })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const json = (await res.json()) as { status: string; result?: T }
+      if (json.status !== 'OK' || json.result === undefined) throw new Error('CF API 返回异常')
+      return json.result
+    }
 
     try {
-      const encoded = encodeURIComponent(handle)
+      const h = encodeURIComponent(handle)
       const [userRes, ratingRes, statusRes] = await Promise.allSettled([
-        fetchJson<CfApiUserRaw[]>(
-          `https://codeforces.com/api/user.info?handles=${encoded}`,
-          controller.signal
-        ),
-        fetchJson<CfApiRatingRaw[]>(
-          `https://codeforces.com/api/user.rating?handle=${encoded}`,
-          controller.signal
-        ),
-        fetchJson<CfApiSubmissionRaw[]>(
-          `https://codeforces.com/api/user.status?handle=${encoded}&from=1&count=25`,
-          controller.signal
-        ),
+        api<Partial<CfUserInfo>[]>(`user.info?handles=${h}`),
+        api<RawRating[]>(`user.rating?handle=${h}`),
+        api<RawSubmission[]>(`user.status?handle=${h}&from=1&count=25`),
       ])
+      const raw = userRes.status === 'fulfilled' ? userRes.value[0] : undefined
+      if (!raw) throw new Error('暂时无法连接至 Codeforces 服务器')
 
-      if (userRes.status !== 'fulfilled' || !userRes.value[0]) {
-        throw new Error('暂时无法连接至 Codeforces 服务器')
+      const next: CfCache = {
+        user: {
+          handle: raw.handle ?? handle,
+          rating: raw.rating ?? null,
+          maxRating: raw.maxRating ?? null,
+          rank: raw.rank ?? 'unrated',
+          maxRank: raw.maxRank ?? 'unrated',
+        },
+        history:
+          ratingRes.status === 'fulfilled'
+            ? ratingRes.value.map(({ ratingUpdateTimeSeconds, ...r }) => ({
+                ...r,
+                delta: r.newRating - r.oldRating,
+                updatedAt: ratingUpdateTimeSeconds * 1000,
+              }))
+            : (cached?.history ?? []),
+        submissions:
+          statusRes.status === 'fulfilled'
+            ? statusRes.value.map(({ id, problem: p, verdict, creationTimeSeconds, ...sub }) => {
+                const contestId = p.contestId ?? sub.contestId
+                return {
+                  id,
+                  contestId,
+                  problemIndex: p.index,
+                  problemName: p.name,
+                  problemRating: p.rating,
+                  verdict: verdict ?? 'UNKNOWN',
+                  verdictShort: VERDICTS[verdict ?? ''] ?? 'OTHER',
+                  createdAt: creationTimeSeconds * 1000,
+                  url: contestId
+                    ? `https://codeforces.com/contest/${contestId}/problem/${p.index}`
+                    : 'https://codeforces.com/problemset',
+                }
+              })
+            : (cached?.submissions ?? []),
+        savedAt: Date.now(),
       }
-
-      const rawUser = userRes.value[0]
-      const nextUser: CfUserInfo = {
-        handle: rawUser.handle ?? handle,
-        rating: typeof rawUser.rating === 'number' ? rawUser.rating : null,
-        maxRating: typeof rawUser.maxRating === 'number' ? rawUser.maxRating : null,
-        rank: rawUser.rank ?? 'unrated',
-        maxRank: rawUser.maxRank ?? 'unrated',
-        contribution: rawUser.contribution ?? 0,
-        friendOfCount: rawUser.friendOfCount ?? 0,
-        titlePhoto: rawUser.titlePhoto,
+      applyData(next)
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(next))
+      } catch {
+        // 忽略本地存储写入失败
       }
-
-      const nextHistory: CfRatingPoint[] =
-        ratingRes.status === 'fulfilled'
-          ? ratingRes.value.map(item => ({
-              contestId: item.contestId,
-              contestName: item.contestName,
-              rank: item.rank,
-              oldRating: item.oldRating,
-              newRating: item.newRating,
-              delta: item.newRating - item.oldRating,
-              updatedAt: item.ratingUpdateTimeSeconds * 1000,
-            }))
-          : (cached?.history ?? [])
-
-      const nextSubmissions: CfSubmissionItem[] =
-        statusRes.status === 'fulfilled'
-          ? statusRes.value.map(sub => {
-              const cId = sub.problem.contestId ?? sub.contestId
-              const url = cId
-                ? `https://codeforces.com/contest/${cId}/problem/${sub.problem.index}`
-                : `https://codeforces.com/problemset`
-              return {
-                id: sub.id,
-                contestId: cId,
-                problemIndex: sub.problem.index,
-                problemName: sub.problem.name,
-                problemRating: sub.problem.rating,
-                tags: sub.problem.tags?.slice(0, 3) ?? [],
-                verdict: sub.verdict ?? 'UNKNOWN',
-                verdictShort: mapVerdict(sub.verdict),
-                language: sub.programmingLanguage,
-                createdAt: sub.creationTimeSeconds * 1000,
-                url,
-              }
-            })
-          : (cached?.submissions ?? [])
-
-      const now = Date.now()
-      user.value = nextUser
-      history.value = nextHistory
-      submissions.value = nextSubmissions
-      lastUpdated.value = now
-      writeCache({
-        user: nextUser,
-        history: nextHistory,
-        submissions: nextSubmissions,
-        savedAt: now,
-      })
     } catch {
-      if (cached) {
-        user.value = cached.user
-        history.value = cached.history
-        submissions.value = cached.submissions
-        lastUpdated.value = cached.savedAt
-        error.value = '实时同步受阻，当前展示最近一次缓存战绩'
-      } else {
-        error.value = 'Codeforces 接口暂时不可用，请稍后点击重试'
-      }
+      if (cached) applyData(cached)
+      error.value = cached
+        ? '实时同步受阻，当前展示最近一次缓存战绩'
+        : 'Codeforces 接口暂时不可用，请稍后点击重试'
     } finally {
       window.clearTimeout(timer)
       loading.value = false
@@ -302,33 +197,22 @@ export function useCodeforces() {
   }
 
   onMounted(() => {
-    if (!hasFetchedOnce) {
-      hasFetchedOnce = true
-      void load(false)
-    }
+    if (hasFetchedOnce) return
+    hasFetchedOnce = true
+    void load(false)
   })
-
-  const rankMeta = computed(() => getRankMeta(user.value?.rank))
-  const maxRankMeta = computed(() => getRankMeta(user.value?.maxRank))
-  const recentContests = computed(() => [...history.value].reverse().slice(0, 6))
-  const recentSubmissions = computed(() => submissions.value.slice(0, 12))
-  const recentAcCount = computed(
-    () => submissions.value.filter(item => item.verdictShort === 'AC').length
-  )
 
   return {
     handle,
     user,
     history,
-    submissions,
-    recentContests,
-    recentSubmissions,
-    recentAcCount,
-    rankMeta,
-    maxRankMeta,
     loading,
     error,
-    lastUpdated,
+    rankMeta: computed(() => getRankMeta(user.value?.rank)),
+    maxRankMeta: computed(() => getRankMeta(user.value?.maxRank)),
+    recentContests: computed(() => [...history.value].reverse().slice(0, 6)),
+    recentSubmissions: computed(() => submissions.value.slice(0, 12)),
+    recentAcCount: computed(() => submissions.value.filter(s => s.verdictShort === 'AC').length),
     refresh: () => load(true),
   }
 }

@@ -1,40 +1,29 @@
 import { onMounted, ref } from 'vue'
 
-export type Theme = 'light' | 'dark'
-
-const themeRef = ref<Theme>('light')
+type Theme = 'light' | 'dark'
+const theme = ref<Theme>('light')
 let initialized = false
 
-function isTheme(value: string | null | undefined): value is Theme {
-  return value === 'light' || value === 'dark'
+function apply(next: Theme, persist = true) {
+  theme.value = next
+  document.documentElement.dataset.theme = next
+  document
+    .querySelector('#theme-color')
+    ?.setAttribute('content', next === 'light' ? '#f4f3ef' : '#141620')
+  if (!persist) return
+  try {
+    localStorage.setItem('tfgkk:theme', next)
+  } catch {
+    // 忽略无痕模式下的本地存储限制
+  }
 }
 
+/** 日间 / 夜间主题控制（初始值由 index.html 内联脚本写入 data-theme） */
 export function useTheme() {
-  function apply(next: Theme, persist = true) {
-    themeRef.value = next
-    document.documentElement.dataset.theme = next
-    document
-      .querySelector<HTMLMetaElement>('#theme-color')
-      ?.setAttribute('content', next === 'light' ? '#f4f3ef' : '#141620')
-    if (persist) {
-      try {
-        localStorage.setItem('tfgkk:theme', next)
-      } catch {
-        // 忽略无痕模式下的本地存储限制
-      }
-    }
-  }
-
-  function toggle() {
-    apply(themeRef.value === 'light' ? 'dark' : 'light')
-  }
-
   onMounted(() => {
     if (initialized) return
     initialized = true
-    const current = document.documentElement.dataset.theme
-    apply(isTheme(current) ? current : 'light', false)
+    apply(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false)
   })
-
-  return { theme: themeRef, toggle }
+  return { theme, toggle: () => apply(theme.value === 'light' ? 'dark' : 'light') }
 }
