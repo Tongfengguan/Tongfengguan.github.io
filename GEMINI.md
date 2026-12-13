@@ -8,7 +8,7 @@ This is the personal homepage for **TFGKK** (`@tfgkk`), an XCPC/ACM enthusiast a
 - **Language:** TypeScript
 - **Build Tool:** Vite (outputs to `docs/` for GitHub Pages)
 - **Visual Palette:** Extracted from the persona turnaround sheet — Warm Ivory Sketchbook Paper (`#f4f3ef`), Silver-Periwinkle Cloak Shadow (`#dfe3ef`), Charcoal Ribbon Linework (`#52566a`), Sleepy Iris Slate (`#5f6687`), and Peach Cheek Blush Micro-Accent (`#e3827b`), plus a Moonlit Ghost Night dark theme (`#141620`).
-- **Typography:** DotGothic16 (pixel titles/tags) + Noto Sans SC (Chinese copy) + JetBrains Mono (metrics/domains)
+- **Typography:** JetBrains Mono + Noto Sans SC (crisp unified vector small-tags/titles, Chinese copy, and metrics/domains)
 
 ## Directory Structure
 - `src/data/siteConfig.ts`: Single source of truth for persona poses, profile specs, bio, socials, OJ portals, search engines, and bookmarks

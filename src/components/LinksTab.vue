@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
-import { bookmarkGroups, searchEngines } from '../data/siteConfig'
+import { computed, onActivated, onDeactivated, onMounted, ref, useTemplateRef } from 'vue'
+import { bookmarkGroups, friendLinks, searchEngines } from '../data/siteConfig'
 
 const ENGINE_STORAGE_KEY = 'tfgkk:search-engine'
 
 const selectedEngineId = ref(searchEngines[0]?.id ?? 'google')
 const query = ref('')
-const inputRef = ref<HTMLInputElement | null>(null)
+const inputRef = useTemplateRef<HTMLInputElement>('searchInput')
 
 const currentEngine = computed(
   () => searchEngines.find(item => item.id === selectedEngineId.value) ?? searchEngines[0]!
@@ -43,20 +43,6 @@ function handleSlashShortcut(event: KeyboardEvent) {
   inputRef.value?.focus()
 }
 
-let shortcutBound = false
-
-function bindShortcut() {
-  if (shortcutBound) return
-  window.addEventListener('keydown', handleSlashShortcut)
-  shortcutBound = true
-}
-
-function unbindShortcut() {
-  if (!shortcutBound) return
-  window.removeEventListener('keydown', handleSlashShortcut)
-  shortcutBound = false
-}
-
 onMounted(() => {
   try {
     const saved = localStorage.getItem(ENGINE_STORAGE_KEY)
@@ -66,12 +52,15 @@ onMounted(() => {
   } catch {
     // 忽略本地存储限制
   }
-  bindShortcut()
 })
 
-onActivated(bindShortcut)
-onDeactivated(unbindShortcut)
-onUnmounted(unbindShortcut)
+onActivated(() => {
+  window.addEventListener('keydown', handleSlashShortcut)
+})
+
+onDeactivated(() => {
+  window.removeEventListener('keydown', handleSlashShortcut)
+})
 </script>
 
 <template>
@@ -95,7 +84,7 @@ onUnmounted(unbindShortcut)
 
       <form class="search-form" @submit.prevent="handleSearch">
         <input
-          ref="inputRef"
+          ref="searchInput"
           v-model="query"
           type="search"
           :placeholder="currentEngine.placeholder"
@@ -124,6 +113,20 @@ onUnmounted(unbindShortcut)
         </ul>
       </section>
     </div>
+
+    <!-- 友情链接专区 -->
+    <section class="friends-section" aria-labelledby="dir-friends-heading">
+      <h2 id="dir-friends-heading" class="pixel-font dir-title">FRIENDS // 友情链接</h2>
+      <ul class="friends-list">
+        <li v-for="friend in friendLinks" :key="friend.url">
+          <a :href="friend.url" target="_blank" rel="noopener noreferrer" class="dir-link">
+            <span class="dir-bullet" aria-hidden="true">▸</span>
+            <span class="dir-name">{{ friend.title }}</span>
+            <span class="dir-domain mono-num">{{ friend.subtitle }}</span>
+          </a>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>
 
@@ -248,9 +251,16 @@ onUnmounted(unbindShortcut)
   gap: 1.2rem 1.6rem;
 }
 
+.friends-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.6rem;
+}
+
 .dir-title {
   font-size: 0.78rem;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--blue-deep);
   padding-bottom: 0.38rem;
   border-bottom: 1.5px solid var(--win-border);
@@ -312,7 +322,8 @@ onUnmounted(unbindShortcut)
     display: none;
   }
 
-  .directory-grid {
+  .directory-grid,
+  .friends-list {
     grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import AnimatedBackground from '../components/AnimatedBackground.vue'
 import PixelSprites from '../components/PixelSprites.vue'
 import ProfileTab from '../components/ProfileTab.vue'
@@ -28,7 +36,7 @@ const TABS: TabItem[] = [
 
 const activeTab = ref<TabKey>('about')
 const activePoseId = ref<PoseId>('sheet')
-const tabRefs = ref<HTMLButtonElement[]>([])
+const tabButtons = useTemplateRef<HTMLButtonElement[]>('tabButtons')
 const baseUrl = import.meta.env.BASE_URL
 const personaAvatarSrc = baseUrl + siteProfile.personaAvatar
 const { theme, toggle: toggleTheme } = useTheme()
@@ -80,7 +88,7 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
   event.preventDefault()
   const target = TABS[nextIndex]!
   switchTab(target.key)
-  tabRefs.value[nextIndex]?.focus()
+  tabButtons.value?.find(el => el.id === `tab-${target.key}`)?.focus()
 }
 
 let idleTimer: ReturnType<typeof setTimeout> | null = null
@@ -292,7 +300,7 @@ onUnmounted(() => {
               v-for="(tab, index) in TABS"
               :id="`tab-${tab.key}`"
               :key="tab.key"
-              ref="tabRefs"
+              ref="tabButtons"
               type="button"
               role="tab"
               class="folder-tab"

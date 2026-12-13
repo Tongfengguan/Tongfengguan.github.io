@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'ghost' | 'ribbon' | 'wisp'
+  name: 'ghost' | 'ribbon' | 'wisp' | 'medal'
   size?: number
 }>()
 </script>
@@ -51,6 +51,34 @@ defineProps<{
     />
     <!-- 银灰高光细节 -->
     <path fill="#969cb5" d="M3 5h2v1H3zM11 5h2v1h-2zM7 6h2v1H7z" />
+  </svg>
+
+  <!-- 像素小铜牌图标（蓝紫绶带 + 暖铜奖章高光） -->
+  <svg
+    v-else-if="name === 'medal'"
+    :width="size ?? 16"
+    :height="size ?? 16"
+    viewBox="0 0 16 16"
+    shape-rendering="crispEdges"
+    aria-hidden="true"
+  >
+    <!-- 绶带 -->
+    <path
+      fill="#454859"
+      d="M3 1h4v1H3zM9 1h4v1H9zM3 2h1v3H3zM6 2h1v3H6zM9 2h1v3H9zM12 2h1v3h-1zM4 5h8v1H4z"
+    />
+    <path fill="#6d759c" d="M4 2h2v3H4zM10 2h2v3h-2z" />
+    <path fill="#b9c0de" d="M4 2h1v2H4zM10 2h1v2h-1z" />
+    <!-- 铜牌外圈描边 -->
+    <path
+      fill="#5c3a24"
+      d="M5 6h6v1H5zM4 7h1v1H4zM11 7h1v1h-1zM3 8h1v4H3zM12 8h1v4h-1zM4 12h1v1H4zM11 12h1v1h-1zM5 13h6v1H5z"
+    />
+    <!-- 暖铜主体与暗部 -->
+    <path fill="#c98252" d="M5 7h6v1H5zM4 8h8v4H4zM5 12h6v1H5z" />
+    <path fill="#a96538" d="M9 8h3v4H9zM6 12h5v1H6z" />
+    <!-- 星点高光 -->
+    <path fill="#fff3e6" d="M6 8h2v1H6zM5 9h1v2H5zM7 9h2v2H7z" />
   </svg>
 
   <!-- 幽灵小魂火 / 蜜桃微光星点 -->

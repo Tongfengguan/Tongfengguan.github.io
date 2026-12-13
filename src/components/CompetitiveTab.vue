@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import PixelSprites from './PixelSprites.vue'
 import RatingChart from './RatingChart.vue'
 import { competitiveConfig } from '../data/siteConfig'
 import { getRatingColor, useCodeforces } from '../composables/useCodeforces'
@@ -18,7 +19,7 @@ const {
   refresh,
 } = useCodeforces()
 
-const feedMode = ref<'submissions' | 'contests'>('submissions')
+const feedMode = ref<'xcpc' | 'submissions' | 'contests'>('xcpc')
 
 function formatDate(ms: number) {
   const d = new Date(ms)
@@ -100,9 +101,16 @@ function formatRelative(ms: number) {
     <!-- Rating 折线图 -->
     <RatingChart :points="history" />
 
-    <!-- 近期提交 / 近期比赛切换列表 -->
+    <!-- 线下区域赛 / 近期提交 / 近期比赛切换列表 -->
     <div class="feed-block">
       <div class="feed-tabs">
+        <button
+          type="button"
+          :class="{ 'is-active': feedMode === 'xcpc' }"
+          @click="feedMode = 'xcpc'"
+        >
+          参赛经历 ({{ competitiveConfig.xcpcRecords.length }})
+        </button>
         <button
           type="button"
           :class="{ 'is-active': feedMode === 'submissions' }"
@@ -115,11 +123,30 @@ function formatRelative(ms: number) {
           :class="{ 'is-active': feedMode === 'contests' }"
           @click="feedMode = 'contests'"
         >
-          近期比赛记录 ({{ recentContests.length }})
+          近期 CF 比赛 ({{ recentContests.length }})
         </button>
       </div>
 
-      <ul v-if="feedMode === 'submissions' && recentSubmissions.length" class="record-list">
+      <ul v-if="feedMode === 'xcpc'" class="record-list">
+        <li
+          v-for="item in competitiveConfig.xcpcRecords"
+          :key="item.id"
+          class="record-row is-xcpc"
+          :title="`${item.contest} · ${item.allRankText}`"
+        >
+          <span class="verdict pixel-font" :class="item.isMedal ? 'v-bronze' : 'v-star'">
+            <PixelSprites v-if="item.isMedal" name="medal" :size="12" />
+            <span>{{ item.badge }}</span>
+          </span>
+          <span class="rec-title">
+            <em>{{ item.shortTitle }}</em>
+            <span class="team-pill">「{{ item.team }}」</span>
+          </span>
+          <span class="rec-meta mono-num">Rk. {{ item.rankText }} · {{ item.date }}</span>
+        </li>
+      </ul>
+
+      <ul v-else-if="feedMode === 'submissions' && recentSubmissions.length" class="record-list">
         <li v-for="sub in recentSubmissions.slice(0, 5)" :key="sub.id">
           <a :href="sub.url" target="_blank" rel="noopener noreferrer" class="record-row">
             <span class="verdict mono-num" :class="`v-${sub.verdictShort.toLowerCase()}`">
@@ -364,6 +391,29 @@ function formatRelative(ms: number) {
 .v-ce {
   background: var(--cherry-soft);
   color: var(--cherry);
+}
+
+.v-bronze {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 58px;
+  border: 1px solid var(--bronze-border);
+  background: var(--bronze-soft);
+  color: var(--bronze);
+}
+
+.v-star {
+  min-width: 58px;
+  background: var(--win-sub);
+  border: 1px solid var(--win-border-light);
+  color: var(--ink-soft);
+}
+
+.team-pill {
+  color: var(--ink-soft);
+  font-size: 0.79rem;
 }
 
 .rec-title {

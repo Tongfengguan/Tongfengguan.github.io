@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import PixelSprites from './PixelSprites.vue'
-import { siteProfile } from '../data/siteConfig'
+import { competitiveConfig, friendLinks, siteProfile } from '../data/siteConfig'
 import { getRatingColor, useCodeforces } from '../composables/useCodeforces'
 
 const emit = defineEmits<{
@@ -10,6 +10,8 @@ const emit = defineEmits<{
 
 const avatarSrc = import.meta.env.BASE_URL + siteProfile.ghostAvatar
 const { user, rankMeta, loading } = useCodeforces()
+
+const medalRecords = computed(() => competitiveConfig.xcpcRecords.filter(item => item.isMedal))
 
 // 计算距离下一个 CF 段位的像素进度（10 格）
 const tierProgress = computed(() => {
@@ -33,7 +35,7 @@ const tierProgress = computed(() => {
 
 <template>
   <div class="about-pane">
-    <!-- 顶部像素对话框签名区 -->
+    <!-- 顶部对话框签名区 -->
     <div class="speech-row">
       <div class="ghost-box">
         <img
@@ -66,6 +68,45 @@ const tierProgress = computed(() => {
           <dd>{{ row.value }}</dd>
         </div>
       </dl>
+    </section>
+
+    <!-- XCPC 获奖高光（点击右侧按钮可跳转至竞赛战绩查看全部 9 场参赛经历） -->
+    <section class="spec-section" aria-labelledby="xcpc-heading">
+      <div class="section-bar">
+        <h2 id="xcpc-heading" class="pixel-font">XCPC // 参赛经历</h2>
+        <button
+          type="button"
+          class="medal-summary pixel-font"
+          @click="emit('navigate', 'competitive')"
+        >
+          <PixelSprites name="medal" :size="14" />
+          <span>
+            铜牌 × {{ medalRecords.length }} · 全部 {{ competitiveConfig.xcpcRecords.length }} 场 →
+          </span>
+        </button>
+      </div>
+
+      <ul class="xcpc-list">
+        <li v-for="item in medalRecords" :key="item.id" class="xcpc-card is-medal">
+          <div class="xcpc-top">
+            <span class="xcpc-badge pixel-font is-bronze">
+              <PixelSprites name="medal" :size="13" />
+              <span>{{ item.badge }}</span>
+            </span>
+
+            <strong class="xcpc-title" :title="item.contest">{{ item.shortTitle }}</strong>
+            <span class="xcpc-city">{{ item.city }}</span>
+            <span class="xcpc-rank mono-num" :title="item.allRankText">
+              Rk. {{ item.rankText }}
+            </span>
+          </div>
+
+          <div class="xcpc-bottom">
+            <span class="xcpc-team">「{{ item.team }}」</span>
+            <time class="xcpc-date mono-num">{{ item.date }}</time>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <!-- Codeforces 状态速览条 -->
@@ -128,6 +169,30 @@ const tierProgress = computed(() => {
             <span aria-hidden="true">↗</span>
           </div>
           <span class="mono-num">{{ item.subtitle }}</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 友情链接 -->
+    <section class="spec-section" aria-labelledby="friends-heading">
+      <div class="section-bar">
+        <h2 id="friends-heading" class="pixel-font">FRIENDS // 友情链接</h2>
+      </div>
+
+      <div class="friends-strip">
+        <a
+          v-for="friend in friendLinks"
+          :key="friend.url"
+          :href="friend.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-cell"
+        >
+          <div class="contact-top">
+            <strong>{{ friend.title }}</strong>
+            <span aria-hidden="true">↗</span>
+          </div>
+          <span class="mono-num">{{ friend.subtitle }}</span>
         </a>
       </div>
     </section>
@@ -198,11 +263,12 @@ const tierProgress = computed(() => {
 
 .msg-hint {
   font-size: 0.68rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .speech-copy {
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   color: var(--ink);
 }
 
@@ -217,7 +283,7 @@ const tierProgress = computed(() => {
 
 .section-bar h2 {
   font-size: 0.78rem;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--blue-deep);
 }
 
@@ -251,6 +317,129 @@ const tierProgress = computed(() => {
 .spec-row dd {
   color: var(--ink);
   font-weight: 500;
+}
+
+.medal-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 1px 7px;
+  border: 1px solid var(--bronze-border);
+  border-radius: 3px;
+  background: var(--bronze-soft);
+  color: var(--bronze);
+  font-size: 0.7rem;
+  transition: border-color 140ms ease;
+}
+
+.medal-summary:hover {
+  border-color: var(--bronze);
+}
+
+.xcpc-list {
+  list-style: none;
+  margin-top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.46rem;
+}
+
+.xcpc-card {
+  padding: 0.56rem 0.75rem;
+  border: 1.5px solid var(--win-border-light);
+  border-radius: 4px;
+  background: var(--win-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.xcpc-card:hover {
+  border-color: var(--win-border);
+  background: var(--win-hover);
+}
+
+.xcpc-card.is-medal {
+  border-color: var(--bronze-border);
+  background: var(--bronze-soft);
+}
+
+.xcpc-card.is-medal:hover {
+  border-color: var(--bronze);
+}
+
+.xcpc-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.xcpc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1px 6px;
+  border-radius: 2px;
+  border: 1px solid var(--win-border-light);
+  background: var(--win-bg);
+  color: var(--ink-soft);
+  font-size: 0.69rem;
+  line-height: 1.35;
+}
+
+.xcpc-badge.is-bronze {
+  border-color: var(--bronze-border);
+  background: var(--win-bg);
+  color: var(--bronze);
+  font-weight: 600;
+}
+
+.xcpc-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.xcpc-city {
+  padding: 0 5px;
+  border-radius: 2px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 0.71rem;
+}
+
+.xcpc-rank {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.xcpc-card.is-medal .xcpc-rank {
+  color: var(--bronze);
+}
+
+.xcpc-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.77rem;
+}
+
+.xcpc-team {
+  font-weight: 600;
+  color: var(--blue-deep);
+}
+
+.xcpc-date {
+  margin-left: auto;
+  font-size: 0.71rem;
+  color: var(--muted);
 }
 
 .cf-strip {
@@ -354,7 +543,22 @@ const tierProgress = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   font-size: 0.86rem;
+}
+
+.contact-top strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friends-strip {
+  margin-top: 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
 }
 
 .contact-top span {
@@ -377,7 +581,8 @@ const tierProgress = computed(() => {
 }
 
 @media (max-width: 640px) {
-  .contact-strip {
+  .contact-strip,
+  .friends-strip {
     grid-template-columns: 1fr;
   }
 }

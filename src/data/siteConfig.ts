@@ -29,6 +29,25 @@ export interface OjPlatform {
   url: string
 }
 
+export interface XcpcRecord {
+  id: string
+  contest: string
+  shortTitle: string
+  team: string
+  badge: '铜牌' | '打铁'
+  isMedal: boolean
+  date: string
+  city: string
+  rankText: string
+  allRankText: string
+}
+
+export interface FriendLink {
+  title: string
+  subtitle: string
+  url: string
+}
+
 export interface SearchEngine {
   id: string
   name: string
@@ -119,6 +138,116 @@ export const siteProfile = {
 
 export const competitiveConfig = {
   codeforcesHandle: 'tfgkk',
+  xcpcRecords: [
+    {
+      id: 'ccpc-2026-xiamen',
+      contest: '第 12 届 CCPC 中国大学生程序设计竞赛厦门站',
+      shortTitle: '第 12 届 CCPC 厦门站',
+      team: '构造题毁了我的GM梦',
+      badge: '铜牌',
+      isMedal: true,
+      date: '2026-11-22',
+      city: '厦门',
+      rankText: '176 / 300',
+      allRankText: '正式排名 176 / 300 · 总榜名次 191 / 326',
+    },
+    {
+      id: 'icpc-2026-nanjing',
+      contest: '第 51 届 ICPC 国际大学生程序设计竞赛亚洲区域赛南京站',
+      shortTitle: '第 51 届 ICPC 南京站',
+      team: '构造题毁了我的GM梦',
+      badge: '铜牌',
+      isMedal: true,
+      date: '2026-11-08',
+      city: '南京',
+      rankText: '116 / 332',
+      allRankText: '正式排名 116 / 332 · 总榜名次 150 / 374',
+    },
+    {
+      id: 'ccpc-2026-fuzhou-inv',
+      contest: '2026 CCPC 全国邀请赛（福州）',
+      shortTitle: '2026 CCPC 福州邀请赛',
+      team: '请支持通风管看看喵qwq',
+      badge: '打铁',
+      isMedal: false,
+      date: '2026-05-30',
+      city: '福州',
+      rankText: '305',
+      allRankText: '总榜名次 305',
+    },
+    {
+      id: 'ccpc-2026-nanchang-inv',
+      contest: '2026 CCPC 全国邀请赛（南昌）',
+      shortTitle: '2026 CCPC 南昌邀请赛',
+      team: '收手吧，玩Galgame是没有未来的',
+      badge: '打铁',
+      isMedal: false,
+      date: '2026-05-24',
+      city: '南昌',
+      rankText: '302',
+      allRankText: '总榜名次 302',
+    },
+    {
+      id: 'icpc-2026-nanchang-inv',
+      contest: '2026 ICPC 全国邀请赛（南昌）',
+      shortTitle: '2026 ICPC 南昌邀请赛',
+      team: '收手吧，玩Galgame是没有未来的',
+      badge: '打铁',
+      isMedal: false,
+      date: '2026-05-17',
+      city: '南昌',
+      rankText: '266',
+      allRankText: '总榜名次 266',
+    },
+    {
+      id: 'ccpc-2025-zhengzhou',
+      contest: '第 11 届 CCPC 中国大学生程序设计竞赛郑州站',
+      shortTitle: '第 11 届 CCPC 郑州站',
+      team: '灰名蒟蒻最后一舞',
+      badge: '打铁',
+      isMedal: false,
+      date: '2025-11-23',
+      city: '郑州',
+      rankText: '251 / 260',
+      allRankText: '正式排名 251 / 260 · 总榜名次 306',
+    },
+    {
+      id: 'ccpc-2025-jinan',
+      contest: '第 11 届 CCPC 中国大学生程序设计竞赛济南站',
+      shortTitle: '第 11 届 CCPC 济南站',
+      team: 'Yuanzhe后援会',
+      badge: '打铁',
+      isMedal: false,
+      date: '2025-11-16',
+      city: '济南',
+      rankText: '291 / 320',
+      allRankText: '打星参赛 · 总榜名次 291 / 320',
+    },
+    {
+      id: 'icpc-2025-wuhan',
+      contest: '第 50 届 ICPC 国际大学生程序设计竞赛亚洲区域赛武汉站',
+      shortTitle: '第 50 届 ICPC 武汉站',
+      team: '灰名勇闯区域赛被创',
+      badge: '打铁',
+      isMedal: false,
+      date: '2025-11-02',
+      city: '武汉',
+      rankText: '513 / 520',
+      allRankText: '打星参赛 · 总榜名次 519',
+    },
+    {
+      id: 'ccpc-2025-fujian-inv',
+      contest: '2025 CCPC 全国邀请赛（福建）',
+      shortTitle: '2025 CCPC 福建邀请赛',
+      team: '我都交了，就让我AC吧',
+      badge: '打铁',
+      isMedal: false,
+      date: '2025-06-21',
+      city: '福建',
+      rankText: '261',
+      allRankText: '总榜名次 261',
+    },
+  ] satisfies XcpcRecord[],
   ojPlatforms: [
     {
       id: 'codeforces',
@@ -222,9 +351,33 @@ export const bookmarkGroups: BookmarkGroup[] = [
     title: '日常摸鱼',
     items: [
       { title: '哔哩哔哩', detail: 'bilibili.com', url: 'https://www.bilibili.com/' },
+      { title: '知乎', detail: 'zhihu.com', url: 'https://www.zhihu.com/' },
       { title: 'Bangumi', detail: 'bgm.tv', url: 'https://bgm.tv/' },
       { title: '萌娘百科', detail: 'zh.moegirl.org.cn', url: 'https://zh.moegirl.org.cn/' },
       { title: 'Pixiv', detail: 'pixiv.net', url: 'https://www.pixiv.net/' },
     ],
+  },
+]
+
+export const friendLinks: FriendLink[] = [
+  {
+    title: 'AWESOME XCPC - 算法竞赛资源导航',
+    subtitle: 'xcpc.link',
+    url: 'https://www.xcpc.link/',
+  },
+  {
+    title: 'ACMer.info',
+    subtitle: 'acmer.info',
+    url: 'https://acmer.info/',
+  },
+  {
+    title: 'RankLand',
+    subtitle: 'rl.algoux.cn',
+    url: 'https://rl.algoux.cn/',
+  },
+  {
+    title: '俊杰Charles',
+    subtitle: 'junjiecharles.github.io',
+    url: 'https://junjiecharles.github.io/blog/index.html',
   },
 ]

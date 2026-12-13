@@ -51,11 +51,20 @@ import HomePage from './pages/index.vue'
   --mint: #379b85;
   --mint-soft: #e5f5f0;
 
+  /* 暖杏古铜奖牌点缀色 */
+  --bronze: #b56c3b;
+  --bronze-soft: #fcf3eb;
+  --bronze-border: #e7c4a8;
+
   --font-sans:
     'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     sans-serif;
-  --font-pixel: 'DotGothic16', 'JetBrains Mono', 'Noto Sans SC', monospace;
-  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-pixel:
+    'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  --font-mono:
+    'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', Consolas,
+    'Microsoft YaHei', monospace;
 }
 
 [data-theme='dark'] {
@@ -99,6 +108,10 @@ import HomePage from './pages/index.vue'
 
   --mint: #5ed1b6;
   --mint-soft: rgba(94, 209, 182, 0.15);
+
+  --bronze: #e7a676;
+  --bronze-soft: rgba(231, 166, 118, 0.15);
+  --bronze-border: rgba(231, 166, 118, 0.42);
 }
 
 *,
@@ -155,7 +168,8 @@ input:focus-visible {
 
 .pixel-font {
   font-family: var(--font-pixel);
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .mono-num {

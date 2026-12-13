@@ -90,6 +90,7 @@ const lastUpdated = ref<number | null>(null)
 let hasFetchedOnce = false
 
 const RANK_META: Record<string, { label: string; color: string }> = {
+  unrated: { label: 'Unrated · 未定级', color: '#8a8696' },
   newbie: { label: 'Newbie · 灰名', color: '#8a8696' },
   pupil: { label: 'Pupil · 绿名', color: '#3ea66b' },
   specialist: { label: 'Specialist · 青名', color: '#2ea3a8' },
