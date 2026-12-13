@@ -15,12 +15,12 @@ export function useTheme() {
     document.documentElement.dataset.theme = next
     document
       .querySelector<HTMLMetaElement>('#theme-color')
-      ?.setAttribute('content', next === 'light' ? '#fdf8f7' : '#15111f')
+      ?.setAttribute('content', next === 'light' ? '#eaf4fc' : '#101a26')
     if (persist) {
       try {
         localStorage.setItem('tfgkk:theme', next)
       } catch {
-        // 忽略无痕模式下的存储限制
+        // 忽略无痕模式下的本地存储限制
       }
     }
   }

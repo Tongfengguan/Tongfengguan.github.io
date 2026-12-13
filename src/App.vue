@@ -5,77 +5,95 @@
 <style>
 :root {
   color-scheme: light;
-  --bg-fallback: #fdf8f7;
-  --glass: rgba(255, 255, 255, 0.64);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-soft: rgba(255, 255, 255, 0.44);
-  --glass-hover: rgba(255, 255, 255, 0.9);
-  --border: rgba(188, 152, 204, 0.26);
-  --border-strong: rgba(196, 134, 182, 0.48);
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  --shadow-card:
-    0 18px 46px -18px rgba(120, 82, 140, 0.14), 0 4px 14px -4px rgba(120, 82, 140, 0.06);
-  --shadow-float: 0 10px 28px -10px rgba(145, 96, 162, 0.18);
+  /* 水色界隈 / 天使界隈纯正冰水蓝 + 纯奶白 + 一点点樱桃棒棒糖粉点缀 */
+  --bg-base: #ebf5fd;
+  --gingham-stripe: rgba(186, 222, 250, 0.34);
+  --grid-dot: rgba(122, 177, 224, 0.42);
+  --sky-halo: rgba(255, 255, 255, 0.72);
+  --ice-halo: rgba(191, 228, 255, 0.45);
 
-  --ink: #34273b;
-  --ink-soft: #54435e;
-  --muted: #84728f;
-  --subtle: #a797b2;
+  --win-bg: #ffffff;
+  --win-sub: #f4f9fe;
+  --win-hover: #eaf4fd;
+  --win-border: #6da7d9;
+  --win-border-light: #bfdcf5;
+  --win-shadow: #c2dff7;
 
-  --rose: #d16d9a;
-  --rose-soft: rgba(209, 109, 154, 0.13);
-  --lavender: #8c6fd1;
-  --lavender-soft: rgba(140, 111, 209, 0.13);
-  --mint: #3ea390;
-  --mint-soft: rgba(62, 163, 144, 0.14);
-  --danger: #d95b72;
+  --titlebar-bg: linear-gradient(90deg, #cbe5fb 0%, #dff0fe 55%, #eef7ff 100%);
+  --titlebar-stripe: repeating-linear-gradient(
+    0deg,
+    rgba(109, 167, 217, 0.16) 0px,
+    rgba(109, 167, 217, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  --titlebar-ink: #274a6b;
 
-  --badge-bg: linear-gradient(135deg, rgba(255, 223, 238, 0.85), rgba(229, 217, 255, 0.85));
-  --dialogue-bg: linear-gradient(145deg, rgba(255, 252, 254, 0.88), rgba(250, 242, 255, 0.76));
-  --nameplate-bg: linear-gradient(135deg, #d879a6, #9b7ede);
-  --nameplate-ink: #ffffff;
+  --ink: #213d59;
+  --ink-soft: #436585;
+  --muted: #6e8fad;
+  --line: #d4e8f9;
+
+  --blue: #4d90c8;
+  --blue-deep: #3474ab;
+  --blue-soft: #e3f2fd;
+
+  /* 取自插画少女嘴边的樱桃棒棒糖 & 显示器像素樱桃点缀色（克制使用） */
+  --cherry: #e86b96;
+  --cherry-soft: #ffeaf1;
+  --cherry-border: #f5b3ca;
+
+  --mint: #2fa387;
+  --mint-soft: #e3f7f1;
 
   --font-sans:
     'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei',
-    system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --radius-xl: 26px;
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-pill: 999px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    sans-serif;
+  --font-pixel: 'DotGothic16', 'JetBrains Mono', 'Noto Sans SC', monospace;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg-fallback: #15111f;
-  --glass: rgba(30, 24, 45, 0.62);
-  --glass-strong: rgba(38, 31, 56, 0.78);
-  --glass-soft: rgba(30, 24, 45, 0.42);
-  --glass-hover: rgba(48, 39, 70, 0.86);
-  --border: rgba(214, 186, 248, 0.16);
-  --border-strong: rgba(232, 168, 212, 0.38);
-  --inner-glow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-card: 0 22px 52px -20px rgba(6, 4, 14, 0.56), 0 6px 18px -6px rgba(6, 4, 14, 0.36);
-  --shadow-float: 0 12px 30px -10px rgba(5, 3, 12, 0.55);
+  /* 深夜双显示器房间模式：清澈深海蓝灰，不黑闷不泛紫 */
+  --bg-base: #0f1924;
+  --gingham-stripe: rgba(34, 62, 92, 0.34);
+  --grid-dot: rgba(78, 128, 178, 0.28);
+  --sky-halo: rgba(32, 62, 96, 0.35);
+  --ice-halo: rgba(24, 50, 78, 0.35);
 
-  --ink: #f4edf9;
-  --ink-soft: #d5c7e3;
-  --muted: #a393b5;
-  --subtle: #78698a;
+  --win-bg: #152231;
+  --win-sub: #1a2a3c;
+  --win-hover: #20344a;
+  --win-border: #47749e;
+  --win-border-light: #2b4763;
+  --win-shadow: #091019;
 
-  --rose: #ec97be;
-  --rose-soft: rgba(236, 151, 190, 0.15);
-  --lavender: #bba4ff;
-  --lavender-soft: rgba(187, 164, 255, 0.15);
-  --mint: #6fd4bf;
-  --mint-soft: rgba(111, 212, 191, 0.15);
-  --danger: #f28498;
+  --titlebar-bg: linear-gradient(90deg, #1f3750 0%, #24405c 60%, #1c3248 100%);
+  --titlebar-stripe: repeating-linear-gradient(
+    0deg,
+    rgba(130, 188, 240, 0.08) 0px,
+    rgba(130, 188, 240, 0.08) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  --titlebar-ink: #d9ecfc;
 
-  --badge-bg: linear-gradient(135deg, rgba(102, 56, 94, 0.62), rgba(74, 56, 118, 0.62));
-  --dialogue-bg: linear-gradient(145deg, rgba(38, 30, 56, 0.84), rgba(29, 24, 46, 0.76));
-  --nameplate-bg: linear-gradient(135deg, #cf719e, #8a6ed1);
-  --nameplate-ink: #fffafd;
+  --ink: #e5f1fc;
+  --ink-soft: #b3cde4;
+  --muted: #7b9ab8;
+  --line: #253c54;
+
+  --blue: #76b6ec;
+  --blue-deep: #9ad0fc;
+  --blue-soft: #1e354d;
+
+  --cherry: #f486ac;
+  --cherry-soft: rgba(244, 134, 172, 0.16);
+  --cherry-border: rgba(244, 134, 172, 0.42);
+
+  --mint: #5cd4b6;
+  --mint-soft: rgba(92, 212, 182, 0.15);
 }
 
 *,
@@ -88,17 +106,15 @@
 
 html {
   font-family: var(--font-sans);
-  line-height: 1.65;
-  background: var(--bg-fallback);
+  line-height: 1.6;
+  background: var(--bg-base);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   min-width: 320px;
   min-height: 100svh;
-  background: transparent;
   color: var(--ink);
   overflow-x: hidden;
 }
@@ -123,13 +139,18 @@ button {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid var(--rose);
-  outline-offset: 3px;
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--rose);
+  background: var(--cherry);
   color: #ffffff;
+}
+
+.pixel-font {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
 }
 
 .mono-num {
@@ -137,32 +158,114 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.glass-panel {
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid var(--border);
-  box-shadow: var(--inner-glow), var(--shadow-card);
-  border-radius: var(--radius-xl);
+/* 水色系复古桌面窗口：利落实线边框 + 硬边像素投影，彻底告别油腻毛玻璃 */
+.retro-window {
+  background: var(--win-bg);
+  border: 2px solid var(--win-border);
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 var(--win-shadow);
+  overflow: hidden;
 }
 
-@keyframes panel-enter {
+.retro-titlebar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 32px;
+  padding: 0 0.65rem;
+  background: var(--titlebar-bg);
+  border-bottom: 2px solid var(--win-border);
+  color: var(--titlebar-ink);
+  user-select: none;
+}
+
+.retro-titlebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--titlebar-stripe);
+  pointer-events: none;
+}
+
+.retro-titlebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.win-dot {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--win-border);
+  background: var(--win-bg);
+  border-radius: 2px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  color: var(--titlebar-ink);
+}
+
+.win-dot.is-cherry {
+  background: var(--cherry-soft);
+  border-color: var(--cherry);
+  color: var(--cherry);
+}
+
+.glyph-min {
+  width: 6px;
+  height: 1.5px;
+  background: currentColor;
+  transform: translateY(2px);
+}
+
+.glyph-max {
+  width: 6px;
+  height: 6px;
+  border: 1.4px solid currentColor;
+}
+
+.glyph-close {
+  position: relative;
+  width: 7px;
+  height: 7px;
+}
+
+.glyph-close::before,
+.glyph-close::after {
+  content: '';
+  position: absolute;
+  top: 2.8px;
+  left: 0;
+  width: 7px;
+  height: 1.4px;
+  background: currentColor;
+}
+
+.glyph-close::before {
+  transform: rotate(45deg);
+}
+
+.glyph-close::after {
+  transform: rotate(-45deg);
+}
+
+@keyframes pane-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
   }
 }
 </style>

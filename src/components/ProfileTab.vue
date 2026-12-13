@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import PixelSprites from './PixelSprites.vue'
 import { siteProfile } from '../data/siteConfig'
 import { getRatingColor, useCodeforces } from '../composables/useCodeforces'
 
@@ -8,543 +10,368 @@ const emit = defineEmits<{
 
 const avatarSrc = import.meta.env.BASE_URL + siteProfile.avatar
 const { user, rankMeta, loading } = useCodeforces()
+
+// 计算距离下一个 CF 段位的像素进度（10 格）
+const tierProgress = computed(() => {
+  const r = user.value?.rating
+  if (r == null) return { filled: 0, nextLabel: '待同步' }
+  const tiers = [0, 1200, 1400, 1600, 1900, 2100, 2400, 3000]
+  for (let i = 0; i < tiers.length - 1; i++) {
+    const low = tiers[i]!
+    const high = tiers[i + 1]!
+    if (r < high) {
+      const ratio = Math.max(0.08, Math.min(1, (r - low) / (high - low)))
+      return {
+        filled: Math.round(ratio * 10),
+        nextLabel: `NEXT ${high}`,
+      }
+    }
+  }
+  return { filled: 10, nextLabel: 'MAX' }
+})
 </script>
 
 <template>
-  <section class="profile-tab" aria-labelledby="profile-heading">
-    <!-- 主角色档案卡 -->
-    <article class="glass-panel hero-card">
-      <div class="hero-ornament" aria-hidden="true">✦ WITCH DIARY · ARCHIVE ✦</div>
+  <div class="about-pane">
+    <!-- 顶部像素对话框签名区 -->
+    <div class="speech-row">
+      <div class="ghost-box">
+        <img :src="avatarSrc" :alt="`${siteProfile.name} 小幽灵头像`" width="62" height="62" />
+      </div>
 
-      <div class="hero-grid">
-        <div class="portrait-column">
-          <div class="avatar-halo">
-            <img :src="avatarSrc" :alt="`${siteProfile.name} 的头像`" width="136" height="136" />
-          </div>
-          <span class="status-pill">
-            <i class="status-dot" aria-hidden="true" />
-            {{ siteProfile.statusText }}
+      <div class="speech-bubble" role="note" aria-label="个人签名">
+        <div class="speech-head">
+          <span class="pixel-font speaker-tag">{{ siteProfile.name }}</span>
+          <span class="pixel-font msg-hint">MESSAGE.TXT</span>
+        </div>
+        <p class="speech-copy">{{ siteProfile.bio }}</p>
+      </div>
+    </div>
+
+    <!-- 干净日系横线档案表 -->
+    <section class="spec-section" aria-labelledby="spec-heading">
+      <div class="section-bar">
+        <h2 id="spec-heading" class="pixel-font">PROFILE // 基本信息</h2>
+      </div>
+
+      <dl class="spec-table">
+        <div v-for="row in siteProfile.specs" :key="row.label" class="spec-row">
+          <dt>{{ row.label }}</dt>
+          <dd>{{ row.value }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Codeforces 状态速览条 -->
+    <section class="spec-section" aria-labelledby="cf-quick-heading">
+      <div class="section-bar">
+        <h2 id="cf-quick-heading" class="pixel-font">COMPETITIVE // 竞赛状态</h2>
+        <button type="button" class="inline-jump" @click="emit('navigate', 'competitive')">
+          打开战绩面板 →
+        </button>
+      </div>
+
+      <button type="button" class="cf-strip" @click="emit('navigate', 'competitive')">
+        <div class="cf-strip-main">
+          <PixelSprites name="bunny" :size="18" />
+          <span class="mono-num cf-handle">Codeforces · tfgkk</span>
+          <strong
+            v-if="user?.rating != null"
+            class="mono-num cf-rating"
+            :style="{ color: getRatingColor(user.rating) }"
+          >
+            {{ user.rating }}
+          </strong>
+          <span v-if="user?.rating != null" class="cf-rank">{{ rankMeta.label }}</span>
+          <span v-else class="cf-rank">
+            {{ loading ? '同步中...' : '点击查看详情' }}
           </span>
         </div>
 
-        <div class="story-column">
-          <span class="chapter-tag">{{ siteProfile.chapterTitle }}</span>
-
-          <div class="title-row">
-            <h1 id="profile-heading">{{ siteProfile.name }}</h1>
-            <span class="handle-badge mono-num">{{ siteProfile.handle }}</span>
-          </div>
-
-          <ul class="tag-row" aria-label="个人标签">
-            <li v-for="tag in siteProfile.tags" :key="tag">
-              <span aria-hidden="true">✦</span> {{ tag }}
-            </li>
-          </ul>
-
-          <!-- Galgame 对话框签名气泡 -->
-          <div class="dialogue-box" role="note" aria-label="个人签名">
-            <span class="dialogue-speaker">{{ siteProfile.name }}</span>
-            <p class="dialogue-text">「{{ siteProfile.bio }}」</p>
-            <span class="dialogue-caret" aria-hidden="true">▾</span>
-          </div>
+        <div class="cf-strip-meter">
+          <span class="mini-segs" aria-hidden="true">
+            <i
+              v-for="n in 10"
+              :key="n"
+              class="m-seg"
+              :class="{ 'is-filled': n <= tierProgress.filled }"
+            />
+          </span>
+          <span class="pixel-font next-tier">{{ tierProgress.nextLabel }}</span>
         </div>
+      </button>
+    </section>
+
+    <!-- 社交与联络方式 -->
+    <section class="spec-section" aria-labelledby="contact-heading">
+      <div class="section-bar">
+        <h2 id="contact-heading" class="pixel-font">CONTACT // 联络与主页</h2>
       </div>
-    </article>
 
-    <!-- 下方双栏展示：角色状态速览 + 社交联络卡 -->
-    <div class="sub-grid">
-      <article class="glass-panel dossier-card" aria-labelledby="dossier-title">
-        <div class="card-head">
-          <h2 id="dossier-title"><span aria-hidden="true">❖</span> 状态与档案</h2>
-          <span class="card-caption">Character Status</span>
-        </div>
-
-        <dl class="attribute-list">
-          <div v-for="attr in siteProfile.attributes" :key="attr.label" class="attribute-item">
-            <dt>{{ attr.label }}</dt>
-            <dd>{{ attr.value }}</dd>
+      <div class="contact-strip">
+        <a
+          v-for="item in siteProfile.socials"
+          :key="item.title"
+          :href="item.url"
+          :target="item.url.startsWith('http') ? '_blank' : undefined"
+          :rel="item.url.startsWith('http') ? 'noopener noreferrer' : undefined"
+          class="contact-cell"
+        >
+          <div class="contact-top">
+            <strong>{{ item.title }}</strong>
+            <span aria-hidden="true">↗</span>
           </div>
-        </dl>
-
-        <!-- Codeforces 实时段位速览条 -->
-        <button type="button" class="cf-mini-banner" @click="emit('navigate', 'competitive')">
-          <div class="cf-mini-left">
-            <span class="cf-mini-badge mono-num">CF</span>
-            <div>
-              <span class="cf-mini-label">Codeforces 实时战绩</span>
-              <strong
-                class="cf-mini-value mono-num"
-                :style="{ color: getRatingColor(user?.rating) }"
-              >
-                <template v-if="user?.rating != null">
-                  {{ user.rating }} · {{ rankMeta.label }}
-                </template>
-                <template v-else-if="loading">正在同步战绩...</template>
-                <template v-else>{{ siteProfile.handle.replace('@', '') }} · 点击查看面板</template>
-              </strong>
-            </div>
-          </div>
-          <span class="cf-mini-go">查看详情 →</span>
-        </button>
-      </article>
-
-      <article class="glass-panel social-card" aria-labelledby="social-title">
-        <div class="card-head">
-          <h2 id="social-title"><span aria-hidden="true">✧</span> 联络与足迹</h2>
-          <span class="card-caption">Elsewhere</span>
-        </div>
-
-        <ul class="social-list">
-          <li v-for="item in siteProfile.socials" :key="item.title">
-            <a
-              :href="item.url"
-              :target="item.url.startsWith('http') ? '_blank' : undefined"
-              :rel="item.url.startsWith('http') ? 'noopener noreferrer' : undefined"
-              class="social-link"
-            >
-              <span class="social-icon" aria-hidden="true">
-                <svg v-if="item.icon === 'github'" viewBox="0 0 24 24">
-                  <path
-                    d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"
-                  />
-                </svg>
-                <svg v-else-if="item.icon === 'codeforces'" viewBox="0 0 24 24">
-                  <rect x="3" y="10" width="4.5" height="10" rx="1.2" />
-                  <rect x="9.75" y="4" width="4.5" height="16" rx="1.2" />
-                  <rect x="16.5" y="13" width="4.5" height="7" rx="1.2" />
-                </svg>
-                <svg v-else viewBox="0 0 24 24">
-                  <rect x="3" y="5" width="18" height="14" rx="2.5" />
-                  <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
-                </svg>
-              </span>
-
-              <div class="social-meta">
-                <strong>{{ item.title }}</strong>
-                <span class="mono-num">{{ item.subtitle }}</span>
-              </div>
-
-              <span class="social-arrow" aria-hidden="true">↗</span>
-            </a>
-          </li>
-        </ul>
-      </article>
-    </div>
-  </section>
+          <span class="mono-num">{{ item.subtitle }}</span>
+        </a>
+      </div>
+    </section>
+  </div>
 </template>
 
 <style scoped>
-.profile-tab {
+.about-pane {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  animation: panel-enter 320ms var(--ease-out) both;
+  gap: 1.05rem;
+  animation: pane-in 200ms ease both;
 }
 
-.hero-card {
-  position: relative;
-  padding: clamp(1.75rem, 3.8vw, 2.75rem);
-  overflow: hidden;
-}
-
-.hero-ornament {
-  position: absolute;
-  top: 1.15rem;
-  right: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  color: var(--subtle);
-  pointer-events: none;
-}
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: clamp(1.6rem, 3.6vw, 2.8rem);
-  align-items: center;
-}
-
-.portrait-column {
+.speech-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 0.95rem;
 }
 
-.avatar-halo {
-  position: relative;
-  width: 152px;
-  height: 152px;
-  padding: 8px;
-  border-radius: 38px;
-  background: var(--badge-bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-float);
+.ghost-box {
+  width: 76px;
+  flex-shrink: 0;
+  padding: 5px;
+  border: 1.5px solid var(--win-border);
+  border-radius: 4px;
+  background: var(--win-sub);
   display: grid;
   place-items: center;
 }
 
-.avatar-halo img {
-  width: 100%;
-  height: 100%;
+.ghost-box img {
+  width: 62px;
+  height: 62px;
+  border-radius: 3px;
+  background: #ffffff;
   object-fit: cover;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.86);
 }
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.34rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-strong);
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 0 3px var(--mint-soft);
-}
-
-.story-column {
-  min-width: 0;
-}
-
-.chapter-tag {
-  display: inline-block;
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--rose);
-}
-
-.title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-top: 0.3rem;
-}
-
-.title-row h1 {
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.handle-badge {
-  padding: 0.2rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: var(--lavender-soft);
-  color: var(--lavender);
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  list-style: none;
-  margin-top: 0.95rem;
-}
-
-.tag-row li {
-  padding: 0.3rem 0.78rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-strong);
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-}
-
-.tag-row li span {
-  color: var(--rose);
-  margin-right: 0.2rem;
-}
-
-/* Galgame 对话框气泡 */
-.dialogue-box {
+.speech-bubble {
   position: relative;
-  margin-top: 1.65rem;
-  padding: 1.35rem 1.45rem 1.25rem;
-  border-radius: var(--radius-lg);
-  background: var(--dialogue-bg);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--inner-glow);
-}
-
-.dialogue-speaker {
-  position: absolute;
-  top: -0.78rem;
-  left: 1.15rem;
-  padding: 0.18rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: var(--nameplate-bg);
-  color: var(--nameplate-ink);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 12px rgba(180, 96, 152, 0.28);
-}
-
-.dialogue-text {
-  font-size: 1.02rem;
-  color: var(--ink);
-  line-height: 1.75;
-}
-
-.dialogue-caret {
-  position: absolute;
-  right: 1rem;
-  bottom: 0.65rem;
-  font-size: 0.82rem;
-  color: var(--rose);
-  opacity: 0.78;
-}
-
-.sub-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 1.35rem;
-}
-
-.dossier-card,
-.social-card {
-  padding: 1.55rem 1.65rem;
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--win-border);
+  border-radius: 4px;
+  background: var(--win-sub);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.2rem;
+  justify-content: center;
+  gap: 0.35rem;
 }
 
-.card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.card-head h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
+.speech-head {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.card-head h2 span {
-  color: var(--rose);
+.speaker-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  background: var(--blue);
+  color: #ffffff;
+  border-radius: 2px;
+  font-size: 0.72rem;
 }
 
-.card-caption {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: var(--subtle);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.attribute-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.attribute-item {
-  padding: 0.8rem 0.95rem;
-  border-radius: var(--radius-md);
-  background: var(--glass-soft);
-  border: 1px solid var(--border);
-}
-
-.attribute-item dt {
-  font-size: 0.73rem;
+.msg-hint {
+  font-size: 0.68rem;
   color: var(--muted);
 }
 
-.attribute-item dd {
-  margin-top: 0.22rem;
-  font-size: 0.88rem;
-  font-weight: 500;
+.speech-copy {
+  font-size: 0.96rem;
   color: var(--ink);
 }
 
-.cf-mini-banner {
-  width: 100%;
+.section-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--glass-strong);
-  border: 1px solid var(--border);
-  text-align: left;
-  transition:
-    transform 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
+  gap: 0.75rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1.5px solid var(--win-border);
 }
 
-.cf-mini-banner:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  background: var(--glass-hover);
+.section-bar h2 {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--blue-deep);
 }
 
-.cf-mini-left {
+.inline-jump {
+  font-size: 0.78rem;
+  color: var(--blue);
+}
+
+.inline-jump:hover {
+  color: var(--cherry);
+}
+
+.spec-table {
   display: flex;
-  align-items: center;
-  gap: 0.8rem;
+  flex-direction: column;
 }
 
-.cf-mini-badge {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
+.spec-row {
   display: grid;
-  place-items: center;
-  background: var(--rose-soft);
-  color: var(--rose);
-  font-weight: 600;
-  font-size: 0.8rem;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 0.46rem 0.2rem;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.86rem;
 }
 
-.cf-mini-label {
-  display: block;
-  font-size: 0.73rem;
+.spec-row dt {
   color: var(--muted);
 }
 
-.cf-mini-value {
-  display: block;
-  font-size: 0.9rem;
-  margin-top: 0.1rem;
+.spec-row dd {
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.cf-mini-go {
-  font-size: 0.8rem;
-  color: var(--rose);
-  font-weight: 500;
+.cf-strip {
+  margin-top: 0.65rem;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.9rem;
+  border: 1.5px solid var(--win-border-light);
+  border-radius: 4px;
+  background: var(--win-sub);
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.cf-strip:hover {
+  border-color: var(--win-border);
+  background: var(--win-hover);
+}
+
+.cf-strip-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cf-handle {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cf-rating {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.cf-rank {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.cf-strip-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mini-segs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--win-border-light);
+  background: var(--win-bg);
+}
+
+.m-seg {
+  width: 5px;
+  height: 8px;
+  background: var(--line);
+}
+
+.m-seg.is-filled {
+  background: var(--blue);
+}
+
+.next-tier {
+  font-size: 0.68rem;
+  color: var(--muted);
   white-space: nowrap;
 }
 
-.social-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.contact-strip {
+  margin-top: 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
 }
 
-.social-link {
+.contact-cell {
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--win-border-light);
+  border-radius: 4px;
+  background: var(--win-sub);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.contact-cell:hover {
+  border-color: var(--win-border);
+  background: var(--win-hover);
+}
+
+.contact-top {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.85rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--glass-soft);
-  border: 1px solid var(--border);
-  transition:
-    transform 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    background-color 180ms var(--ease-out);
+  justify-content: space-between;
+  font-size: 0.86rem;
 }
 
-.social-link:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  background: var(--glass-hover);
+.contact-top span {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
-.social-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  background: var(--badge-bg);
-  color: var(--rose);
+.contact-cell:hover .contact-top span {
+  color: var(--cherry);
 }
 
-.social-icon svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.social-meta {
-  flex: 1;
-  min-width: 0;
-}
-
-.social-meta strong {
+.contact-cell > span {
   display: block;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.social-meta span {
-  display: block;
-  font-size: 0.76rem;
+  margin-top: 0.2rem;
+  font-size: 0.73rem;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.social-arrow {
-  color: var(--muted);
-  font-size: 0.95rem;
-  transition:
-    transform 180ms var(--ease-out),
-    color 180ms var(--ease-out);
-}
-
-.social-link:hover .social-arrow {
-  color: var(--rose);
-  transform: translate(2px, -2px);
-}
-
-@media (max-width: 860px) {
-  .sub-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 680px) {
-  .hero-ornament {
-    display: none;
-  }
-
-  .hero-grid {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .title-row,
-  .tag-row {
-    justify-content: center;
-  }
-
-  .dialogue-box {
-    text-align: left;
-  }
-
-  .attribute-list {
+@media (max-width: 640px) {
+  .contact-strip {
     grid-template-columns: 1fr;
   }
 }

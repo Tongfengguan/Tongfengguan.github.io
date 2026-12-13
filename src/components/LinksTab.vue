@@ -28,8 +28,11 @@ function handleSearch() {
     inputRef.value?.focus()
     return
   }
-  const targetUrl = currentEngine.value.searchUrl + encodeURIComponent(trimmed)
-  window.open(targetUrl, '_blank', 'noopener,noreferrer')
+  window.open(
+    currentEngine.value.searchUrl + encodeURIComponent(trimmed),
+    '_blank',
+    'noopener,noreferrer'
+  )
 }
 
 function handleSlashShortcut(event: KeyboardEvent) {
@@ -58,37 +61,25 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="links-tab" aria-labelledby="links-heading">
-    <!-- 聚合搜索面板 -->
-    <article class="glass-panel search-panel">
-      <div class="search-header">
-        <div>
-          <span class="chapter-eyebrow">✦ Chapter 03 · 导航与检索</span>
-          <h1 id="links-heading">多引擎聚合搜索</h1>
-        </div>
-        <span class="shortcut-hint mono-num">按 / 快速聚焦</span>
-      </div>
-
-      <div class="engine-pills" role="tablist" aria-label="选择搜索引擎">
+  <div class="links-pane">
+    <!-- 干净利落的复古搜索框 -->
+    <div class="search-box">
+      <div class="engine-bar" role="tablist" aria-label="搜索引擎选择">
         <button
           v-for="engine in searchEngines"
           :key="engine.id"
           type="button"
           role="tab"
-          class="engine-pill"
+          class="engine-tab"
           :aria-selected="currentEngine.id === engine.id"
           @click="selectEngine(engine.id)"
         >
-          <span class="engine-badge mono-num">{{ engine.badge }}</span>
           {{ engine.name }}
         </button>
+        <span class="slash-tip mono-num">按 / 聚焦</span>
       </div>
 
-      <form class="search-bar" @submit.prevent="handleSearch">
-        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.8-3.8" />
-        </svg>
+      <form class="search-form" @submit.prevent="handleSearch">
         <input
           ref="inputRef"
           v-model="query"
@@ -97,329 +88,217 @@ onUnmounted(() => {
           :aria-label="`使用 ${currentEngine.name} 搜索`"
           autocomplete="off"
         />
-        <button
-          v-if="query"
-          type="button"
-          class="clear-btn"
-          aria-label="清空输入"
-          @click="query = ''"
-        >
+        <button v-if="query" type="button" class="clear-x" aria-label="清空" @click="query = ''">
           ×
         </button>
-        <button type="submit" class="submit-btn">搜索 ↗</button>
+        <button type="submit" class="go-btn">搜索</button>
       </form>
-    </article>
+    </div>
 
-    <!-- 分类导航书签矩阵 -->
-    <div class="groups-grid">
-      <article v-for="group in bookmarkGroups" :key="group.title" class="glass-panel group-card">
-        <div class="group-head">
-          <h2><span aria-hidden="true">❖</span> {{ group.title }}</h2>
-          <p>{{ group.subtitle }}</p>
-        </div>
-
-        <ul class="bookmark-list">
+    <!-- 清爽无假图标的日系目录式收藏表 -->
+    <div class="directory-grid">
+      <section v-for="group in bookmarkGroups" :key="group.title" class="dir-group">
+        <h2 class="pixel-font dir-title">{{ group.title }}</h2>
+        <ul class="dir-list">
           <li v-for="item in group.items" :key="item.url">
-            <a :href="item.url" target="_blank" rel="noopener noreferrer" class="bookmark-item">
-              <span class="bookmark-badge mono-num">{{ item.badge }}</span>
-              <div class="bookmark-meta">
-                <strong>{{ item.title }}</strong>
-                <span>{{ item.detail }}</span>
-              </div>
-              <span class="bookmark-arrow" aria-hidden="true">↗</span>
+            <a :href="item.url" target="_blank" rel="noopener noreferrer" class="dir-link">
+              <span class="dir-bullet" aria-hidden="true">▸</span>
+              <span class="dir-name">{{ item.title }}</span>
+              <span class="dir-domain mono-num">{{ item.detail }}</span>
             </a>
           </li>
         </ul>
-      </article>
+      </section>
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
-.links-tab {
+.links-pane {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
-  animation: panel-enter 320ms var(--ease-out) both;
+  gap: 1.3rem;
+  animation: pane-in 200ms ease both;
 }
 
-.search-panel {
-  padding: 1.65rem 1.8rem;
-}
-
-.search-header {
+.search-box {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
-.chapter-eyebrow {
-  display: block;
-  font-size: 0.76rem;
+.engine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.engine-tab {
+  padding: 0.24rem 0.68rem;
+  border: 1.5px solid var(--win-border-light);
+  border-radius: 3px;
+  background: var(--win-sub);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.engine-tab:hover {
+  border-color: var(--win-border);
+  color: var(--ink);
+}
+
+.engine-tab[aria-selected='true'] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
   font-weight: 600;
-  color: var(--rose);
-  letter-spacing: 0.04em;
 }
 
-.search-header h1 {
-  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
-  font-weight: 700;
-  margin-top: 0.2rem;
-}
-
-.shortcut-hint {
-  padding: 0.24rem 0.65rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-soft);
-  border: 1px solid var(--border);
-  font-size: 0.72rem;
+.slash-tip {
+  margin-left: auto;
+  font-size: 0.71rem;
   color: var(--muted);
 }
 
-.engine-pills {
+.search-form {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 1.15rem;
+  align-items: stretch;
+  border: 2px solid var(--win-border);
+  border-radius: 4px;
+  background: var(--win-sub);
+  overflow: hidden;
 }
 
-.engine-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: var(--glass-soft);
-  border: 1px solid var(--border);
-  font-size: 0.82rem;
-  color: var(--ink-soft);
-  transition:
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
+.search-form:focus-within {
+  border-color: var(--blue);
+  background: var(--win-bg);
 }
 
-.engine-pill:hover {
-  border-color: var(--border-strong);
-  background: var(--glass-hover);
-}
-
-.engine-pill[aria-selected='true'] {
-  background: var(--badge-bg);
-  border-color: var(--border-strong);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.engine-badge {
-  font-size: 0.7rem;
-  color: var(--rose);
-  font-weight: 600;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-top: 1rem;
-  padding: 0.45rem 0.5rem 0.45rem 1rem;
-  border-radius: var(--radius-lg);
-  background: var(--glass-strong);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--inner-glow);
-}
-
-.search-icon {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: var(--rose);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-}
-
-.search-bar input {
+.search-form input {
   flex: 1;
   min-width: 0;
   border: 0;
   background: transparent;
-  padding: 0.45rem 0.2rem;
-  font-size: 0.95rem;
+  padding: 0.58rem 0.85rem;
+  font-size: 0.9rem;
   color: var(--ink);
 }
 
-.search-bar input::placeholder {
+.search-form input::placeholder {
   color: var(--muted);
 }
 
-.search-bar input:focus {
+.search-form input:focus {
   outline: none;
 }
 
-.search-bar input::-webkit-search-cancel-button {
+.search-form input::-webkit-search-cancel-button {
   display: none;
 }
 
-.clear-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
+.clear-x {
+  padding: 0 0.65rem;
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
-.clear-btn:hover {
-  background: var(--rose-soft);
-  color: var(--rose);
+.clear-x:hover {
+  color: var(--cherry);
 }
 
-.submit-btn {
-  flex-shrink: 0;
-  padding: 0.55rem 1.15rem;
-  border-radius: 14px;
-  background: var(--nameplate-bg);
-  color: var(--nameplate-ink);
-  font-size: 0.85rem;
+.go-btn {
+  padding: 0 1.15rem;
+  border-left: 2px solid var(--win-border);
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 0.84rem;
   font-weight: 600;
   transition:
-    opacity 160ms ease,
-    transform 160ms var(--ease-out);
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
-.submit-btn:hover {
-  opacity: 0.94;
-  transform: translateY(-1px);
+.go-btn:hover {
+  background: var(--blue);
+  color: #ffffff;
 }
 
-.groups-grid {
+.directory-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.35rem;
+  gap: 1.2rem 1.6rem;
 }
 
-.group-card {
-  padding: 1.5rem 1.6rem;
+.dir-title {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--blue-deep);
+  padding-bottom: 0.38rem;
+  border-bottom: 1.5px solid var(--win-border);
+}
+
+.dir-list {
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 1.05rem;
 }
 
-.group-head h2 {
-  font-size: 1.05rem;
-  font-weight: 600;
+.dir-link {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.45rem;
-}
-
-.group-head h2 span {
-  color: var(--rose);
-}
-
-.group-head p {
-  margin-top: 0.22rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.bookmark-list {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-}
-
-.bookmark-item {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--glass-soft);
-  border: 1px solid var(--border);
-  transition:
-    transform 160ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
-}
-
-.bookmark-item:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  background: var(--glass-hover);
-}
-
-.bookmark-badge {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--badge-bg);
-  color: var(--rose);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.bookmark-meta {
-  flex: 1;
   min-width: 0;
+  padding: 0.46rem 0.25rem;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.86rem;
+  transition: background-color 120ms ease;
 }
 
-.bookmark-meta strong {
-  display: block;
-  font-size: 0.88rem;
-  font-weight: 600;
+.dir-link:hover {
+  background: var(--win-hover);
+}
+
+.dir-bullet {
+  font-size: 0.72rem;
+  color: var(--blue);
+  transition:
+    transform 120ms ease,
+    color 120ms ease;
+}
+
+.dir-link:hover .dir-bullet {
+  color: var(--cherry);
+  transform: translateX(2px);
+}
+
+.dir-name {
+  flex-shrink: 0;
   white-space: nowrap;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.dir-domain {
+  margin-left: auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.bookmark-meta span {
-  display: block;
+  white-space: nowrap;
   font-size: 0.72rem;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.bookmark-arrow {
-  color: var(--muted);
-  font-size: 0.85rem;
-  flex-shrink: 0;
-  transition:
-    transform 160ms var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.bookmark-item:hover .bookmark-arrow {
-  color: var(--rose);
-  transform: translate(2px, -2px);
-}
-
-@media (max-width: 920px) {
-  .groups-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 560px) {
-  .search-panel,
-  .group-card {
-    padding: 1.25rem 1.2rem;
-  }
-
-  .shortcut-hint {
+@media (max-width: 640px) {
+  .slash-tip {
     display: none;
   }
 
-  .bookmark-list {
+  .directory-grid {
     grid-template-columns: 1fr;
   }
 }
