@@ -1,37 +1,40 @@
 import { onMounted, ref } from 'vue'
 
-type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark'
+
+const themeRef = ref<Theme>('light')
+let initialized = false
 
 function isTheme(value: string | null | undefined): value is Theme {
   return value === 'light' || value === 'dark'
 }
 
 export function useTheme() {
-  const theme = ref<Theme>('light')
-
   function apply(next: Theme, persist = true) {
-    theme.value = next
+    themeRef.value = next
     document.documentElement.dataset.theme = next
     document
       .querySelector<HTMLMetaElement>('#theme-color')
-      ?.setAttribute('content', next === 'light' ? '#f4f1e9' : '#111211')
+      ?.setAttribute('content', next === 'light' ? '#fdf8f7' : '#15111f')
     if (persist) {
       try {
         localStorage.setItem('tfgkk:theme', next)
       } catch {
-        // The selected theme still applies for this page view.
+        // 忽略无痕模式下的存储限制
       }
     }
   }
 
   function toggle() {
-    apply(theme.value === 'light' ? 'dark' : 'light')
+    apply(themeRef.value === 'light' ? 'dark' : 'light')
   }
 
   onMounted(() => {
+    if (initialized) return
+    initialized = true
     const current = document.documentElement.dataset.theme
     apply(isTheme(current) ? current : 'light', false)
   })
 
-  return { theme, toggle }
+  return { theme: themeRef, toggle }
 }

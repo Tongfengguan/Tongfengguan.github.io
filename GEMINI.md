@@ -1,36 +1,31 @@
 # GEMINI.md - Project Mandates & Context
 
 ## Project Overview
-This is the personal portfolio website for **TFGKK**, an XCPC/ACM enthusiast. The project is a high-end, ultra-minimalist single-page application (SPA) built to showcase personal projects, social links, and real-time coding statistics.
+This is the personal homepage ("个人小窝") for **TFGKK** (`@tfgkk`), an XCPC/ACM enthusiast and developer. Built as a multi-tab Vue 3 + TypeScript SPA featuring a **Galgame / Witch's Diary (魔女日记轻甜风)** aesthetic, a living fluid mesh gradient background, dual day/night themes, live Codeforces analytics, and an aggregated search & bookmark sanctuary.
 
 ## Core Technical Stack
-- **Framework:** Vue 3 (using `<script setup>` and Composition API)
+- **Framework:** Vue 3 (`<script setup>` + Composition API)
 - **Language:** TypeScript
-- **Build Tool:** Vite
-- **UI Design:** Ultra-Minimalist Editorial / Swiss Design
-- **Typography:** Archivo (Headings), Space Grotesk (Body), IBM Plex Mono (Technical/Metadata)
-- **Styling:** Vanilla CSS with a focus on negative space and typography-centric layouts.
-- **Deployment:** GitHub Pages (serving from the `/docs` directory)
+- **Build Tool:** Vite (outputs to `docs/` for GitHub Pages)
+- **UI Design:** Galgame / Witch's Diary Soft Pastel Glassmorphism + Living Fluid Mesh Canvas Background
+- **Typography:** Noto Sans SC (Chinese UI) + JetBrains Mono (Ratings, timestamps, badges)
+- **Language Preference:** Pure Chinese primary copy
 
 ## Directory Structure
-- `src/`: Core source code
-  - `pages/`: Page components
-  - `components/`: UI components (`HeroSection.vue`, `ProjectSection.vue`, etc.)
-  - `router/`: Routing configuration
-- `public/`: Static assets
-- `docs/`: Build output directory
+- `src/data/siteConfig.ts`: Single source of truth for personal profile, bio, socials, OJ links, search engines, and bookmarks
+- `src/composables/`:
+  - `useTheme.ts`: Light ("日间茶会") / Dark ("夜间星轨") theme controller
+  - `useCodeforces.ts`: Codeforces API client (`user.info`, `user.rating`, `user.status`) with localStorage caching and fallback
+- `src/components/`:
+  - `AnimatedBackground.vue`: 60fps procedural fluid mesh gradient background with smooth theme color interpolation
+  - `ProfileTab.vue`: Default showcase tab with sleepy ghost avatar, Galgame dialogue bio box, character attributes, and socials
+  - `CompetitiveTab.vue`: Codeforces stats, interactive SVG rating history chart (`RatingChart.vue`), recent contests/submissions, and OJ portals
+  - `LinksTab.vue`: Multi-engine search bar (`/List` keyboard shortcut `/`) and categorized bookmarks
+- `public/`: Static assets (`avatar.png`, `favicon.ico`)
+- `docs/`: Production build output for GitHub Pages
 
-## Design Mandates (2026 Refresh)
-1. **Editorial Minimalism:** Prioritize typography and negative space. Avoid standard UI components like cards, rounded corners, and heavy shadows.
-2. **Swiss Style:** Use a strict grid system. Maintain a high-contrast, deep monochrome palette (`#09090b` / `#ffffff`).
-3. **Typography as Hero:** Use massive headers for impact and small monospace text for technical data.
-4. **Clean Code:** Maintain strict type safety and idiomatic Vue 3 patterns.
-
-## Build & Deployment
-- **Build Command:** `npm run build`
-- **Output:** Builds into `docs/` for GitHub Pages.
-- **Base Path:** `/`
-
-## Project Specific Constants
-- **Codeforces Handle:** `tfgkk`
-- **Primary Aesthetic:** High-end, precise, and technical.
+## Design Mandates
+1. **Restrained Galgame / Witch's Diary Aesthetic:** Soft frosted glass panels over a smoothly flowing pastel/twilight fluid mesh gradient background. Keep motion calm and restrained (no noisy mouse particles).
+2. **Dual Theme Harmony:** Support seamless transitions between Light (cream/sakura/lavender/mint) and Dark (twilight plum/rose nebula/deep mint) themes.
+3. **Clean Configuration:** Keep user-editable profile data, OJ links, and bookmarks centralized in `src/data/siteConfig.ts`.
+4. **Type Safety:** Pass `npm run lint` and `npm run build` (`vue-tsc` + `vite build`) cleanly.
