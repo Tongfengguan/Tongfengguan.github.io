@@ -11,10 +11,12 @@ export interface ProfileSpec {
 }
 
 export interface PersonaPose {
-  id: 'idle' | 'coding' | 'night'
+  id: 'sheet' | 'relax' | 'night'
   label: string
   windowTitle: string
   image: string
+  width: number
+  height: number
   statusText: string
   moodSegments: number
 }
@@ -51,33 +53,39 @@ export interface BookmarkGroup {
 export const siteProfile = {
   name: 'TFGKK',
   handle: '@tfgkk',
-  ghostAvatar: 'avatar.png',
-  personaAvatar: 'persona-avatar.jpg',
+  ghostAvatar: 'avatar.webp',
+  personaAvatar: 'persona-avatar.webp',
   bio: '这个人很懒什么都没有留下喵',
   tags: ['XCPC / 算法竞赛', '全栈开发', 'ACGN'],
   poses: [
     {
-      id: 'idle',
-      label: '茶歇',
-      windowTitle: 'POSE_01_IDLE.JPG',
-      image: 'pose-idle.jpg',
-      statusText: 'RELAX · 窗边摸鱼中',
+      id: 'sheet',
+      label: '设定',
+      windowTitle: 'POSE_01_SHEET.WEBP',
+      image: 'pose-idle.webp',
+      width: 1600,
+      height: 900,
+      statusText: 'SHEET · 白幽灵少女三视图',
       moodSegments: 8,
     },
     {
-      id: 'coding',
-      label: '刷题',
-      windowTitle: 'POSE_02_CODE.JPG',
-      image: 'pose-coding.jpg',
-      statusText: 'CODING · 敲代码补题中',
+      id: 'relax',
+      label: '茶歇',
+      windowTitle: 'POSE_02_RELAX.WEBP',
+      image: 'pose-coding.webp',
+      width: 1440,
+      height: 1080,
+      statusText: 'RELAX · 吃糖摸鱼休息中',
       moodSegments: 9,
     },
     {
       id: 'night',
-      label: '夜游',
-      windowTitle: 'POSE_03_NIGHT.JPG',
-      image: 'pose-night.jpg',
-      statusText: 'NIGHT · 星夜漫游中',
+      label: '夜码',
+      windowTitle: 'POSE_03_NIGHT.WEBP',
+      image: 'pose-night.webp',
+      width: 1600,
+      height: 900,
+      statusText: 'NIGHT · 星夜敲码补题中',
       moodSegments: 7,
     },
   ] satisfies PersonaPose[],

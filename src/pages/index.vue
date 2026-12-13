@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import AnimatedBackground from '../components/AnimatedBackground.vue'
 import PixelSprites from '../components/PixelSprites.vue'
 import ProfileTab from '../components/ProfileTab.vue'
-import CompetitiveTab from '../components/CompetitiveTab.vue'
-import LinksTab from '../components/LinksTab.vue'
 import { siteProfile, type PersonaPose } from '../data/siteConfig'
 import { useTheme } from '../composables/useTheme'
+
+const loadCompetitiveTab = () => import('../components/CompetitiveTab.vue')
+const loadLinksTab = () => import('../components/LinksTab.vue')
+const CompetitiveTab = defineAsyncComponent(loadCompetitiveTab)
+const LinksTab = defineAsyncComponent(loadLinksTab)
 
 type TabKey = 'about' | 'competitive' | 'links'
 type PoseId = PersonaPose['id']
@@ -24,7 +27,7 @@ const TABS: TabItem[] = [
 ]
 
 const activeTab = ref<TabKey>('about')
-const activePoseId = ref<PoseId>('idle')
+const activePoseId = ref<PoseId>('sheet')
 const tabRefs = ref<HTMLButtonElement[]>([])
 const baseUrl = import.meta.env.BASE_URL
 const personaAvatarSrc = baseUrl + siteProfile.personaAvatar
@@ -35,9 +38,9 @@ const currentPose = computed<PersonaPose>(
 )
 
 function poseForState(tab: TabKey, currentTheme: 'light' | 'dark'): PoseId {
-  if (tab === 'competitive') return 'coding'
-  if (tab === 'links') return 'night'
-  return currentTheme === 'dark' ? 'night' : 'idle'
+  if (tab === 'competitive') return 'night'
+  if (tab === 'links') return 'relax'
+  return currentTheme === 'dark' ? 'night' : 'sheet'
 }
 
 function isTabKey(val: string): val is TabKey {
@@ -54,7 +57,7 @@ function switchTab(next: TabKey, updateHash = true) {
 
 watch(theme, nextTheme => {
   if (activeTab.value === 'about') {
-    activePoseId.value = nextTheme === 'dark' ? 'night' : 'idle'
+    activePoseId.value = nextTheme === 'dark' ? 'night' : 'sheet'
   }
 })
 
@@ -80,18 +83,45 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
   tabRefs.value[nextIndex]?.focus()
 }
 
+let idleTimer: ReturnType<typeof setTimeout> | null = null
+let idleCallbackId: number | null = null
+
+function scheduleIdlePreload() {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean } }
+  if (nav.connection?.saveData) return
+
+  const run = () => {
+    for (const pose of siteProfile.poses) {
+      if (pose.id === currentPose.value.id) continue
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = baseUrl + pose.image
+    }
+    void loadCompetitiveTab()
+    void loadLinksTab()
+  }
+
+  if (typeof window.requestIdleCallback === 'function') {
+    idleCallbackId = window.requestIdleCallback(run, { timeout: 2000 })
+  } else {
+    idleTimer = setTimeout(run, 900)
+  }
+}
+
 onMounted(() => {
   syncFromHash()
   window.addEventListener('hashchange', syncFromHash)
-  // 预加载三张拟人姿态立绘，确保切换零闪烁
-  for (const pose of siteProfile.poses) {
-    const img = new Image()
-    img.src = baseUrl + pose.image
-  }
+  scheduleIdlePreload()
 })
 
 onUnmounted(() => {
   window.removeEventListener('hashchange', syncFromHash)
+  if (idleCallbackId !== null && typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(idleCallbackId)
+  }
+  if (idleTimer !== null) {
+    clearTimeout(idleTimer)
+  }
 })
 </script>
 
@@ -138,8 +168,10 @@ onUnmounted(() => {
               :key="currentPose.id"
               :src="baseUrl + currentPose.image"
               :alt="`${siteProfile.name} 拟人形象 · ${currentPose.label}`"
-              width="1080"
-              height="810"
+              :width="currentPose.width"
+              :height="currentPose.height"
+              fetchpriority="high"
+              decoding="async"
               class="pose-illust"
             />
           </figure>
@@ -170,6 +202,7 @@ onUnmounted(() => {
               :alt="`${siteProfile.name} 拟人头像`"
               width="48"
               height="48"
+              decoding="async"
             />
             <div class="mini-meta">
               <div class="mini-name-line">
@@ -375,8 +408,6 @@ onUnmounted(() => {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
   border: 1.5px solid var(--win-border-light);
   border-radius: 3px;
   animation: pose-fade 220ms ease both;

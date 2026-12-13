@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
 import { bookmarkGroups, searchEngines } from '../data/siteConfig'
 
 const ENGINE_STORAGE_KEY = 'tfgkk:search-engine'
@@ -43,6 +43,20 @@ function handleSlashShortcut(event: KeyboardEvent) {
   inputRef.value?.focus()
 }
 
+let shortcutBound = false
+
+function bindShortcut() {
+  if (shortcutBound) return
+  window.addEventListener('keydown', handleSlashShortcut)
+  shortcutBound = true
+}
+
+function unbindShortcut() {
+  if (!shortcutBound) return
+  window.removeEventListener('keydown', handleSlashShortcut)
+  shortcutBound = false
+}
+
 onMounted(() => {
   try {
     const saved = localStorage.getItem(ENGINE_STORAGE_KEY)
@@ -52,12 +66,12 @@ onMounted(() => {
   } catch {
     // 忽略本地存储限制
   }
-  window.addEventListener('keydown', handleSlashShortcut)
+  bindShortcut()
 })
 
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleSlashShortcut)
-})
+onActivated(bindShortcut)
+onDeactivated(unbindShortcut)
+onUnmounted(unbindShortcut)
 </script>
 
 <template>

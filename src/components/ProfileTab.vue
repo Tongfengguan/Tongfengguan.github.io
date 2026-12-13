@@ -36,7 +36,13 @@ const tierProgress = computed(() => {
     <!-- 顶部像素对话框签名区 -->
     <div class="speech-row">
       <div class="ghost-box">
-        <img :src="avatarSrc" :alt="`${siteProfile.name} 小幽灵头像`" width="62" height="62" />
+        <img
+          :src="avatarSrc"
+          :alt="`${siteProfile.name} 小幽灵头像`"
+          width="62"
+          height="62"
+          decoding="async"
+        />
       </div>
 
       <div class="speech-bubble" role="note" aria-label="个人签名">

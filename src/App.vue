@@ -1,5 +1,9 @@
+<script setup lang="ts">
+import HomePage from './pages/index.vue'
+</script>
+
 <template>
-  <router-view />
+  <HomePage />
 </template>
 
 <style>

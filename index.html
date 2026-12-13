@@ -2,15 +2,29 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
     <meta id="theme-color" name="theme-color" content="#f4f3ef" />
     <meta name="description" content="TFGKK 的个人主页 — 个人简介、Codeforces 战绩与常用导航。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    />
+    <link
       href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <script>
       ;(() => {
         try {
@@ -23,7 +37,7 @@
                 : 'light'
           document.documentElement.dataset.theme = next
           const meta = document.getElementById('theme-color')
-          if (meta) meta.setAttribute('content', next === 'dark' ? '#151722' : '#f4f3ef')
+          if (meta) meta.setAttribute('content', next === 'dark' ? '#141620' : '#f4f3ef')
         } catch {
           document.documentElement.dataset.theme = 'light'
         }
