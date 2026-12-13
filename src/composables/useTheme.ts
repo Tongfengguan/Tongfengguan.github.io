@@ -15,7 +15,7 @@ export function useTheme() {
     document.documentElement.dataset.theme = next
     document
       .querySelector<HTMLMetaElement>('#theme-color')
-      ?.setAttribute('content', next === 'light' ? '#eaf4fc' : '#101a26')
+      ?.setAttribute('content', next === 'light' ? '#f4f3ef' : '#151722')
     if (persist) {
       try {
         localStorage.setItem('tfgkk:theme', next)

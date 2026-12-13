@@ -1,53 +1,59 @@
 <script setup lang="ts">
 defineProps<{
-  name: 'bunny' | 'cherry' | 'heart'
+  name: 'ghost' | 'ribbon' | 'wisp'
   size?: number
 }>()
 </script>
 
 <template>
-  <!-- 复刻插画背景显示器中的像素小兔 -->
+  <!-- 拟人形象同款：带腮红的小白幽灵发饰/随从像素图标 -->
   <svg
-    v-if="name === 'bunny'"
+    v-if="name === 'ghost'"
     :width="size ?? 18"
     :height="size ?? 18"
     viewBox="0 0 16 16"
     shape-rendering="crispEdges"
     aria-hidden="true"
   >
-    <!-- 蓝色像素描边 -->
-    <path fill="#5282ad" d="M3 1h3v5H3zM10 1h3v5h-3zM2 6h12v8H2zM3 14h10v1H3z" />
-    <!-- 纯白兔耳与脸颊 -->
-    <path fill="#ffffff" d="M4 2h1v5H4zM11 2h1v5h-1zM3 7h10v7H3z" />
-    <!-- 兔耳内侧淡粉与腮红 -->
-    <path fill="#f7b7cd" d="M4 4h1v2H4zM11 4h1v2h-1zM3 11h2v1H3zM11 11h2v1h-2z" />
-    <!-- 像素眼睛 -->
-    <path fill="#355b80" d="M5 9h1v2H5zM10 9h1v2h-1z" />
+    <!-- 炭灰描边（带呆毛兜帽小尖角） -->
+    <path
+      fill="#454859"
+      d="M6 1h4v1H6zM10 2h3v1h-3zM4 2h2v1H4zM3 3h1v2H3zM11 3h1v2h-1zM2 5h1v8H2zM12 5h1v8h-1zM3 13h2v1H3zM6 13h3v1H6zM10 13h2v1h-2zM5 12h1v1H5zM9 12h1v1H9z"
+    />
+    <!-- 纯白幽灵身体 -->
+    <path
+      fill="#ffffff"
+      d="M6 2h4v1H6zM4 3h7v2H4zM3 5h9v7H3zM3 12h2v1H3zM6 12h3v1H6zM10 12h2v1h-2z"
+    />
+    <!-- 银灰衣褶暗部 -->
+    <path fill="#dfe3ef" d="M10 3h1v2h-1zM11 5h1v7h-1zM4 12h1v1H4zM8 12h1v1H8z" />
+    <!-- 半睁困困眼 -->
+    <path fill="#454859" d="M5 7h2v1H5zM9 7h2v1H9zM7 9h1v1H7z" />
+    <!-- 蜜桃粉腮红 -->
+    <path fill="#f29b94" d="M4 8h1v1H4zM10 8h1v1h-1z" />
   </svg>
 
-  <!-- 复刻插画背景显示器中的像素双樱桃 -->
+  <!-- 拟人形象领口标志性的黑色蝴蝶结像素图标（带白领描边，兼容夜间标题栏对比度） -->
   <svg
-    v-else-if="name === 'cherry'"
-    :width="size ?? 18"
-    :height="size ?? 18"
+    v-else-if="name === 'ribbon'"
+    :width="size ?? 17"
+    :height="size ?? 17"
     viewBox="0 0 16 16"
     shape-rendering="crispEdges"
     aria-hidden="true"
   >
-    <!-- 果梗与叶片 -->
-    <path fill="#5282ad" d="M8 2h4v2H8zM7 4h2v2H7zM5 6h2v3H5zM10 4h2v5h-2z" />
-    <path fill="#88c9e8" d="M9 2h3v1H9z" />
-    <!-- 左樱桃 -->
-    <path fill="#5282ad" d="M2 8h6v6H2z" />
-    <path fill="#f288ad" d="M3 9h4v4H3z" />
-    <path fill="#ffffff" d="M3 9h1v1H3z" />
-    <!-- 右樱桃 -->
-    <path fill="#5282ad" d="M8 9h6v6H8z" />
-    <path fill="#f288ad" d="M9 10h4v4H9z" />
-    <path fill="#ffffff" d="M9 10h1v1H9z" />
+    <!-- 浅白外衬描边 -->
+    <path fill="#eef0f7" d="M1 2h5v2h4V2h5v9h-2v4H9v-3H7v3H3v-4H1z" />
+    <!-- 蝴蝶结主体 -->
+    <path
+      fill="#343644"
+      d="M2 3h3v1H2zM11 3h3v1h-3zM2 4h4v5H2zM10 4h4v5h-4zM6 5h4v3H6zM5 8h2v4H5zM9 8h2v4H9zM4 12h2v2H4zM10 12h2v2h-2z"
+    />
+    <!-- 银灰高光细节 -->
+    <path fill="#969cb5" d="M3 5h2v1H3zM11 5h2v1h-2zM7 6h2v1H7z" />
   </svg>
 
-  <!-- 水色像素爱心 -->
+  <!-- 幽灵小魂火 / 蜜桃微光星点 -->
   <svg
     v-else
     :width="size ?? 16"
@@ -56,14 +62,8 @@ defineProps<{
     shape-rendering="crispEdges"
     aria-hidden="true"
   >
-    <path
-      fill="#5282ad"
-      d="M3 3h3v1H3zM10 3h3v1h-3zM2 4h5v1H2zM9 4h5v1H9zM1 5h14v4H1zM2 9h12v2H2zM4 11h8v1H4zM6 12h4v1H6zM7 13h2v1H7z"
-    />
-    <path
-      fill="#8cc7f0"
-      d="M3 4h3v1H3zM10 4h3v1h-3zM2 5h12v4H2zM3 9h10v2H3zM5 11h6v1H5zM7 12h2v1H7z"
-    />
-    <path fill="#ffffff" d="M3 5h2v2H3z" />
+    <path fill="#454859" d="M7 2h2v2H7zM6 4h4v2H6zM4 6h8v4H4zM5 10h6v2H5zM6 12h4v1H6z" />
+    <path fill="#f29b94" d="M7 3h1v2H7zM6 5h4v2H6zM5 7h6v3H5zM6 10h4v2H6z" />
+    <path fill="#fff5f4" d="M7 6h2v3H7z" />
   </svg>
 </template>

@@ -5,46 +5,47 @@
 <style>
 :root {
   color-scheme: light;
-  /* 水色界隈 / 天使界隈纯正冰水蓝 + 纯奶白 + 一点点樱桃棒棒糖粉点缀 */
-  --bg-base: #ebf5fd;
-  --gingham-stripe: rgba(186, 222, 250, 0.34);
-  --grid-dot: rgba(122, 177, 224, 0.42);
-  --sky-halo: rgba(255, 255, 255, 0.72);
-  --ice-halo: rgba(191, 228, 255, 0.45);
+  /* 提取自白幽灵少女三视图：暖米白画纸底 + 银灰紫斗篷暗部 + 炭黑蝴蝶结线条 + 蜜桃腮红点缀 */
+  --bg-base: #f4f3ef;
+  --gingham-stripe: rgba(208, 212, 227, 0.34);
+  --grid-dot: rgba(140, 146, 170, 0.4);
+  --sky-halo: rgba(255, 255, 255, 0.78);
+  --ice-halo: rgba(220, 224, 238, 0.48);
 
-  --win-bg: #ffffff;
-  --win-sub: #f4f9fe;
-  --win-hover: #eaf4fd;
-  --win-border: #6da7d9;
-  --win-border-light: #bfdcf5;
-  --win-shadow: #c2dff7;
+  --win-bg: #fdfcfa;
+  --win-sub: #f3f4f8;
+  --win-hover: #eaecf4;
+  --win-border: #52566a;
+  --win-border-light: #c8cddc;
+  --win-shadow: #d3d6e3;
 
-  --titlebar-bg: linear-gradient(90deg, #cbe5fb 0%, #dff0fe 55%, #eef7ff 100%);
+  --titlebar-bg: linear-gradient(90deg, #dfe3ef 0%, #eceef6 58%, #f8f8fb 100%);
   --titlebar-stripe: repeating-linear-gradient(
     0deg,
-    rgba(109, 167, 217, 0.16) 0px,
-    rgba(109, 167, 217, 0.16) 1px,
+    rgba(92, 98, 128, 0.1) 0px,
+    rgba(92, 98, 128, 0.1) 1px,
     transparent 1px,
     transparent 3px
   );
-  --titlebar-ink: #274a6b;
+  --titlebar-ink: #2c2f3c;
 
-  --ink: #213d59;
-  --ink-soft: #436585;
-  --muted: #6e8fad;
-  --line: #d4e8f9;
+  --ink: #2a2c37;
+  --ink-soft: #53576b;
+  --muted: #7d8298;
+  --line: #dfe2ec;
 
-  --blue: #4d90c8;
-  --blue-deep: #3474ab;
-  --blue-soft: #e3f2fd;
+  /* 少女瞳色系：困困灰紫蓝 */
+  --blue: #5f6687;
+  --blue-deep: #434863;
+  --blue-soft: #e8ebf4;
 
-  /* 取自插画少女嘴边的樱桃棒棒糖 & 显示器像素樱桃点缀色（克制使用） */
-  --cherry: #e86b96;
-  --cherry-soft: #ffeaf1;
-  --cherry-border: #f5b3ca;
+  /* 少女脸颊蜜桃腮红点缀色 */
+  --cherry: #e3827b;
+  --cherry-soft: #fdf0ee;
+  --cherry-border: #f2c0bc;
 
-  --mint: #2fa387;
-  --mint-soft: #e3f7f1;
+  --mint: #379b85;
+  --mint-soft: #e5f5f0;
 
   --font-sans:
     'Noto Sans SC', 'PingFang SC', 'HarmonyOS Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei',
@@ -55,45 +56,45 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  /* 深夜双显示器房间模式：清澈深海蓝灰，不黑闷不泛紫 */
-  --bg-base: #0f1924;
-  --gingham-stripe: rgba(34, 62, 92, 0.34);
-  --grid-dot: rgba(78, 128, 178, 0.28);
-  --sky-halo: rgba(32, 62, 96, 0.35);
-  --ice-halo: rgba(24, 50, 78, 0.35);
+  /* 幽灵夜游模式：静谧炭黑靛蓝夜空 + 银白月光线条 + 暖桃腮红微光 */
+  --bg-base: #141620;
+  --gingham-stripe: rgba(45, 50, 72, 0.36);
+  --grid-dot: rgba(98, 107, 145, 0.28);
+  --sky-halo: rgba(46, 52, 78, 0.36);
+  --ice-halo: rgba(34, 38, 60, 0.36);
 
-  --win-bg: #152231;
-  --win-sub: #1a2a3c;
-  --win-hover: #20344a;
-  --win-border: #47749e;
-  --win-border-light: #2b4763;
-  --win-shadow: #091019;
+  --win-bg: #1b1e2b;
+  --win-sub: #222636;
+  --win-hover: #292e42;
+  --win-border: #5f6787;
+  --win-border-light: #353b52;
+  --win-shadow: #0b0d14;
 
-  --titlebar-bg: linear-gradient(90deg, #1f3750 0%, #24405c 60%, #1c3248 100%);
+  --titlebar-bg: linear-gradient(90deg, #282d42 0%, #2f354d 60%, #23283b 100%);
   --titlebar-stripe: repeating-linear-gradient(
     0deg,
-    rgba(130, 188, 240, 0.08) 0px,
-    rgba(130, 188, 240, 0.08) 1px,
+    rgba(180, 190, 225, 0.07) 0px,
+    rgba(180, 190, 225, 0.07) 1px,
     transparent 1px,
     transparent 3px
   );
-  --titlebar-ink: #d9ecfc;
+  --titlebar-ink: #e8ebf5;
 
-  --ink: #e5f1fc;
-  --ink-soft: #b3cde4;
-  --muted: #7b9ab8;
-  --line: #253c54;
+  --ink: #eff1f8;
+  --ink-soft: #c0c6dc;
+  --muted: #8a91ad;
+  --line: #2e3347;
 
-  --blue: #76b6ec;
-  --blue-deep: #9ad0fc;
-  --blue-soft: #1e354d;
+  --blue: #99a3cc;
+  --blue-deep: #bcc4e6;
+  --blue-soft: #2a3047;
 
-  --cherry: #f486ac;
-  --cherry-soft: rgba(244, 134, 172, 0.16);
-  --cherry-border: rgba(244, 134, 172, 0.42);
+  --cherry: #f0958e;
+  --cherry-soft: rgba(240, 149, 142, 0.16);
+  --cherry-border: rgba(240, 149, 142, 0.42);
 
-  --mint: #5cd4b6;
-  --mint-soft: rgba(92, 212, 182, 0.15);
+  --mint: #5ed1b6;
+  --mint-soft: rgba(94, 209, 182, 0.15);
 }
 
 *,
@@ -158,7 +159,6 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* 水色系复古桌面窗口：利落实线边框 + 硬边像素投影，彻底告别油腻毛玻璃 */
 .retro-window {
   background: var(--win-bg);
   border: 2px solid var(--win-border);

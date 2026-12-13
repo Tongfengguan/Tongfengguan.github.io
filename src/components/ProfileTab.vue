@@ -8,7 +8,7 @@ const emit = defineEmits<{
   navigate: [tab: 'competitive' | 'links']
 }>()
 
-const avatarSrc = import.meta.env.BASE_URL + siteProfile.avatar
+const avatarSrc = import.meta.env.BASE_URL + siteProfile.ghostAvatar
 const { user, rankMeta, loading } = useCodeforces()
 
 // 计算距离下一个 CF 段位的像素进度（10 格）
@@ -73,7 +73,7 @@ const tierProgress = computed(() => {
 
       <button type="button" class="cf-strip" @click="emit('navigate', 'competitive')">
         <div class="cf-strip-main">
-          <PixelSprites name="bunny" :size="18" />
+          <PixelSprites name="ghost" :size="18" />
           <span class="mono-num cf-handle">Codeforces · tfgkk</span>
           <strong
             v-if="user?.rating != null"

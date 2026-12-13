@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import AnimatedBackground from '../components/AnimatedBackground.vue'
 import PixelSprites from '../components/PixelSprites.vue'
 import ProfileTab from '../components/ProfileTab.vue'
 import CompetitiveTab from '../components/CompetitiveTab.vue'
 import LinksTab from '../components/LinksTab.vue'
-import { siteProfile } from '../data/siteConfig'
+import { siteProfile, type PersonaPose } from '../data/siteConfig'
 import { useTheme } from '../composables/useTheme'
 
 type TabKey = 'about' | 'competitive' | 'links'
+type PoseId = PersonaPose['id']
 
 interface TabItem {
   key: TabKey
@@ -23,10 +24,21 @@ const TABS: TabItem[] = [
 ]
 
 const activeTab = ref<TabKey>('about')
+const activePoseId = ref<PoseId>('idle')
 const tabRefs = ref<HTMLButtonElement[]>([])
-const avatarSrc = import.meta.env.BASE_URL + siteProfile.avatar
-const heroSrc = import.meta.env.BASE_URL + siteProfile.heroImage
+const baseUrl = import.meta.env.BASE_URL
+const personaAvatarSrc = baseUrl + siteProfile.personaAvatar
 const { theme, toggle: toggleTheme } = useTheme()
+
+const currentPose = computed<PersonaPose>(
+  () => siteProfile.poses.find(p => p.id === activePoseId.value) ?? siteProfile.poses[0]!
+)
+
+function poseForState(tab: TabKey, currentTheme: 'light' | 'dark'): PoseId {
+  if (tab === 'competitive') return 'coding'
+  if (tab === 'links') return 'night'
+  return currentTheme === 'dark' ? 'night' : 'idle'
+}
 
 function isTabKey(val: string): val is TabKey {
   return val === 'about' || val === 'competitive' || val === 'links'
@@ -34,16 +46,24 @@ function isTabKey(val: string): val is TabKey {
 
 function switchTab(next: TabKey, updateHash = true) {
   activeTab.value = next
+  activePoseId.value = poseForState(next, theme.value)
   if (updateHash) {
     window.history.replaceState(null, '', `#${next}`)
   }
 }
+
+watch(theme, nextTheme => {
+  if (activeTab.value === 'about') {
+    activePoseId.value = nextTheme === 'dark' ? 'night' : 'idle'
+  }
+})
 
 function syncFromHash() {
   const raw = window.location.hash.replace(/^#/, '')
   if (isTabKey(raw)) {
     activeTab.value = raw
   }
+  activePoseId.value = poseForState(activeTab.value, theme.value)
 }
 
 function handleTabKeydown(event: KeyboardEvent, index: number) {
@@ -63,6 +83,11 @@ function handleTabKeydown(event: KeyboardEvent, index: number) {
 onMounted(() => {
   syncFromHash()
   window.addEventListener('hashchange', syncFromHash)
+  // 预加载三张拟人姿态立绘，确保切换零闪烁
+  for (const pose of siteProfile.poses) {
+    const img = new Image()
+    img.src = baseUrl + pose.image
+  }
 })
 
 onUnmounted(() => {
@@ -75,48 +100,76 @@ onUnmounted(() => {
     <AnimatedBackground />
 
     <div class="workspace-grid">
-      <!-- 左侧主视觉海报画框 + 迷你名片（原图 1024x748 完整展示不裁切） -->
-      <aside class="poster-column" aria-label="主视觉与个人名片">
+      <!-- 左侧拟人形象多姿态画框 + 角色迷你名片 -->
+      <aside class="poster-column" aria-label="拟人形象立绘与个人名片">
         <div class="retro-window poster-window">
           <div class="retro-titlebar">
             <div class="title-left">
-              <PixelSprites name="bunny" :size="17" />
-              <span class="pixel-font title-text">ROOM_VIEW.PNG</span>
+              <PixelSprites name="ghost" :size="17" />
+              <span class="pixel-font title-text">{{ currentPose.windowTitle }}</span>
             </div>
-            <div class="win-controls" aria-hidden="true">
-              <span class="win-dot"><i class="glyph-min" /></span>
-              <span class="win-dot"><i class="glyph-max" /></span>
-              <span class="win-dot is-cherry">♥</span>
+
+            <div class="title-right">
+              <!-- 手动切换拟人姿态按钮组（同时也会随右侧 Tab / 日夜主题自动联动） -->
+              <div class="pose-switcher" role="group" aria-label="切换拟人形象姿态">
+                <button
+                  v-for="pose in siteProfile.poses"
+                  :key="pose.id"
+                  type="button"
+                  class="pose-chip pixel-font"
+                  :class="{ 'is-active': currentPose.id === pose.id }"
+                  :aria-pressed="currentPose.id === pose.id"
+                  @click="activePoseId = pose.id"
+                >
+                  {{ pose.label }}
+                </button>
+              </div>
+
+              <div class="win-controls" aria-hidden="true">
+                <span class="win-dot"><i class="glyph-min" /></span>
+                <span class="win-dot"><i class="glyph-max" /></span>
+                <span class="win-dot is-cherry">♥</span>
+              </div>
             </div>
           </div>
 
           <figure class="poster-frame">
-            <img :src="heroSrc" alt="水色电玩少女房间主视觉" width="1024" height="748" />
+            <img
+              :key="currentPose.id"
+              :src="baseUrl + currentPose.image"
+              :alt="`${siteProfile.name} 拟人形象 · ${currentPose.label}`"
+              width="1080"
+              height="810"
+              class="pose-illust"
+            />
           </figure>
 
-          <!-- 呼应插画右侧显示器里的粉色分段像素进度条 -->
           <div class="poster-statusbar">
             <div class="mood-meter">
-              <PixelSprites name="cherry" :size="15" />
-              <span class="pixel-font meter-label">HP</span>
+              <PixelSprites name="wisp" :size="15" />
+              <span class="pixel-font meter-label">MP</span>
               <span class="pixel-segments" aria-hidden="true">
-                <i v-for="n in 8" :key="`on-${n}`" class="seg is-on" />
-                <i v-for="n in 2" :key="`off-${n}`" class="seg" />
+                <i
+                  v-for="n in 10"
+                  :key="n"
+                  class="seg"
+                  :class="{ 'is-on': n <= currentPose.moodSegments }"
+                />
               </span>
             </div>
-            <span class="pixel-font status-tag">{{ siteProfile.statusText }}</span>
+            <span class="pixel-font status-tag">{{ currentPose.statusText }}</span>
           </div>
         </div>
 
-        <!-- 紧凑个人身份条 -->
+        <!-- 紧凑个人身份条（使用拟人特写头像） -->
         <div class="retro-window mini-id-window">
           <div class="mini-id-body">
             <img
               class="mini-avatar"
-              :src="avatarSrc"
-              :alt="`${siteProfile.name} 头像`"
-              width="46"
-              height="46"
+              :src="personaAvatarSrc"
+              :alt="`${siteProfile.name} 拟人头像`"
+              width="48"
+              height="48"
             />
             <div class="mini-meta">
               <div class="mini-name-line">
@@ -157,12 +210,12 @@ onUnmounted(() => {
         </div>
       </aside>
 
-      <!-- 右侧复古桌面主工作区窗口（一体式文件夹 Tab，告别卡片堆砌） -->
+      <!-- 右侧复古桌面主工作区窗口 -->
       <section class="main-column">
         <div class="retro-window main-window">
           <header class="retro-titlebar">
             <div class="title-left">
-              <PixelSprites name="heart" :size="15" />
+              <PixelSprites name="ribbon" :size="16" />
               <span class="pixel-font title-text">TFGKK_SPACE.EXE</span>
             </div>
 
@@ -221,7 +274,6 @@ onUnmounted(() => {
             </button>
           </nav>
 
-          <!-- 单一干净画布承载当前面板内容 -->
           <main
             :id="`panel-${activeTab}`"
             class="window-canvas"
@@ -237,7 +289,7 @@ onUnmounted(() => {
 
           <footer class="window-statusbar pixel-font">
             <span>© {{ new Date().getFullYear() }} {{ siteProfile.name }}</span>
-            <span>READY</span>
+            <span>POSE: {{ currentPose.id.toUpperCase() }}</span>
           </footer>
         </div>
       </section>
@@ -258,7 +310,7 @@ onUnmounted(() => {
 .workspace-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(410px, 492px) minmax(0, 1fr);
+  grid-template-columns: minmax(410px, 488px) minmax(0, 1fr);
   gap: 1.35rem;
   align-items: start;
 }
@@ -279,8 +331,39 @@ onUnmounted(() => {
 }
 
 .title-text {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   line-height: 1;
+}
+
+.pose-switcher {
+  display: inline-flex;
+  gap: 3px;
+  margin-right: 2px;
+}
+
+.pose-chip {
+  padding: 1px 6px;
+  border: 1.5px solid var(--win-border-light);
+  border-radius: 2px;
+  background: var(--win-bg);
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  line-height: 1.35;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.pose-chip:hover {
+  border-color: var(--win-border);
+  color: var(--ink);
+}
+
+.pose-chip.is-active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
 }
 
 .poster-frame {
@@ -288,13 +371,24 @@ onUnmounted(() => {
   background: var(--win-bg);
 }
 
-.poster-frame img {
+.pose-illust {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1024 / 748;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   border: 1.5px solid var(--win-border-light);
   border-radius: 3px;
+  animation: pose-fade 220ms ease both;
+}
+
+@keyframes pose-fade {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .poster-statusbar {
@@ -346,12 +440,12 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.85rem 0.95rem;
+  padding: 0.82rem 0.92rem;
 }
 
 .mini-avatar {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
   border: 1.5px solid var(--win-border);
   border-radius: 4px;
@@ -440,17 +534,16 @@ onUnmounted(() => {
   transition: background-color 140ms ease;
 }
 
+.theme-switch:hover {
+  background: var(--blue-soft);
+}
+
 .theme-glyph {
   width: 11px;
   height: 11px;
   flex-shrink: 0;
 }
 
-.theme-switch:hover {
-  background: var(--blue-soft);
-}
-
-/* 复古文件夹标签页导航 */
 .folder-tabs {
   display: flex;
   align-items: flex-end;
@@ -538,6 +631,10 @@ onUnmounted(() => {
   .desktop-stage {
     width: calc(100% - 1.2rem);
     padding: 0.7rem 0 1.4rem;
+  }
+
+  .title-text {
+    display: none;
   }
 
   .folder-tabs {

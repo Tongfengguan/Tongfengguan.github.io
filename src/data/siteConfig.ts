@@ -10,6 +10,15 @@ export interface ProfileSpec {
   value: string
 }
 
+export interface PersonaPose {
+  id: 'idle' | 'coding' | 'night'
+  label: string
+  windowTitle: string
+  image: string
+  statusText: string
+  moodSegments: number
+}
+
 export interface OjPlatform {
   id: string
   name: string
@@ -37,16 +46,41 @@ export interface BookmarkGroup {
 }
 
 /**
- * 站点统一数据配置（修改个人资料、OJ 链接、搜索与书签只需编辑此文件）
+ * 站点统一数据配置（修改个人资料、拟人立绘、OJ 链接、搜索与书签只需编辑此文件）
  */
 export const siteProfile = {
   name: 'TFGKK',
   handle: '@tfgkk',
-  statusText: 'ONLINE · 摸鱼中',
-  avatar: 'avatar.png',
-  heroImage: 'hero.jpg',
+  ghostAvatar: 'avatar.png',
+  personaAvatar: 'persona-avatar.jpg',
   bio: '这个人很懒什么都没有留下喵',
   tags: ['XCPC / 算法竞赛', '全栈开发', 'ACGN'],
+  poses: [
+    {
+      id: 'idle',
+      label: '茶歇',
+      windowTitle: 'POSE_01_IDLE.JPG',
+      image: 'pose-idle.jpg',
+      statusText: 'RELAX · 窗边摸鱼中',
+      moodSegments: 8,
+    },
+    {
+      id: 'coding',
+      label: '刷题',
+      windowTitle: 'POSE_02_CODE.JPG',
+      image: 'pose-coding.jpg',
+      statusText: 'CODING · 敲代码补题中',
+      moodSegments: 9,
+    },
+    {
+      id: 'night',
+      label: '夜游',
+      windowTitle: 'POSE_03_NIGHT.JPG',
+      image: 'pose-night.jpg',
+      statusText: 'NIGHT · 星夜漫游中',
+      moodSegments: 7,
+    },
+  ] satisfies PersonaPose[],
   specs: [
     { label: '定位', value: 'ACMer / Web 开发者' },
     { label: '语言', value: 'C++ · Python · TypeScript · Java' },
