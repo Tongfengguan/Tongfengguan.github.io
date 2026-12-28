@@ -16,7 +16,7 @@ const {
   maxRankMeta,
   loading,
   error,
-  refresh,
+  retry,
 } = useCodeforces()
 const { xcpcRecords, ojPlatforms } = competitiveConfig
 const feedMode = ref('xcpc')
@@ -82,8 +82,8 @@ function formatDuration(ms: number) {
         <span class="cf-rank-label" :style="{ color: rankMeta.color }">{{ rankMeta.label }}</span>
       </div>
       <div class="cf-btns">
-        <button type="button" class="retro-btn" :disabled="loading" @click="refresh">
-          {{ loading ? '同步中...' : '刷新' }}
+        <button v-if="error" type="button" class="retro-btn" :disabled="loading" @click="retry">
+          {{ loading ? '读取中...' : '重试' }}
         </button>
         <a
           class="retro-btn is-solid"
@@ -145,7 +145,10 @@ function formatDuration(ms: number) {
         </li>
       </ul>
 
-      <ul v-else-if="feedMode === 'submissions' && recentSubmissions.length" class="record-list is-scroll">
+      <ul
+        v-else-if="feedMode === 'submissions' && recentSubmissions.length"
+        class="record-list is-scroll"
+      >
         <li v-for="sub in recentSubmissions" :key="sub.id">
           <a :href="sub.url" target="_blank" rel="noopener noreferrer" class="record-row">
             <span class="verdict mono-num" :class="`v-${sub.verdictShort.toLowerCase()}`">
@@ -163,7 +166,10 @@ function formatDuration(ms: number) {
         </li>
       </ul>
 
-      <ul v-else-if="feedMode === 'contests' && upcomingContests.length" class="record-list is-scroll">
+      <ul
+        v-else-if="feedMode === 'contests' && upcomingContests.length"
+        class="record-list is-scroll"
+      >
         <li v-for="c in upcomingContests" :key="c.id">
           <a
             :href="`https://codeforces.com/contests/${c.id}`"

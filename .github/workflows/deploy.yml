@@ -7,6 +7,14 @@ on:
   push:
     branches:
       - main
+  # 每小时同步一次 Codeforces 数据（生成 public/data/cf.json 后重新构建）
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -21,10 +29,13 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install dependencies
         run: npm install
+
+      - name: Fetch Codeforces data
+        run: node scripts/fetch-cf.mjs
 
       - name: Build
         run: npm run build
@@ -38,8 +49,9 @@ jobs:
           # Commit back to main so GitHub Pages can serve from main/docs
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs
-          if git commit -m "chore: deploy to docs from CI [skip ci]"; then
+          git add docs public/data
+          if git commit -m "chore: sync CF data & deploy docs from CI [skip ci]"; then
+            git pull --rebase origin main
             git push origin HEAD:main
           else
             echo "No changes to commit"
