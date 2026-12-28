@@ -3,13 +3,13 @@ import { computed, ref } from 'vue'
 import PixelSprites from './PixelSprites.vue'
 import RatingChart from './RatingChart.vue'
 import { competitiveConfig } from '../data/siteConfig'
-import { fmtDate, getRatingColor, signed, useCodeforces } from '../composables/useCodeforces'
+import { fmtDate, getRatingColor, useCodeforces } from '../composables/useCodeforces'
 
 const {
   handle,
   user,
   history,
-  recentContests,
+  upcomingContests,
   recentSubmissions,
   recentAcCount,
   rankMeta,
@@ -42,7 +42,7 @@ const feeds = computed(
     [
       ['xcpc', `参赛经历 (${xcpcRecords.length})`],
       ['submissions', `近期刷题动态 (${recentSubmissions.value.length})`],
-      ['contests', `近期 CF 比赛 (${recentContests.value.length})`],
+      ['contests', `即将开始的 CF 比赛 (${upcomingContests.value.length})`],
     ] as const
 )
 
@@ -54,6 +54,22 @@ function formatRelative(ms: number) {
   if (hr < 24) return `${hr} 小时前`
   const day = Math.floor(hr / 24)
   return day < 30 ? `${day} 天前` : fmtDate(ms)
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+function formatCountdown(ms: number) {
+  const min = Math.max(0, Math.floor((ms - Date.now()) / 60000))
+  if (min < 60) return `${min}m`
+  const hr = Math.floor(min / 60)
+  return hr < 24 ? `${hr}h` : `${Math.floor(hr / 24)}天`
+}
+function formatStart(ms: number) {
+  const d = new Date(ms)
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+function formatDuration(ms: number) {
+  const min = Math.round(ms / 60000)
+  return min % 60 ? `${Math.floor(min / 60)}h${pad(min % 60)}` : `${min / 60}h`
 }
 </script>
 
@@ -129,8 +145,8 @@ function formatRelative(ms: number) {
         </li>
       </ul>
 
-      <ul v-else-if="feedMode === 'submissions' && recentSubmissions.length" class="record-list">
-        <li v-for="sub in recentSubmissions.slice(0, 5)" :key="sub.id">
+      <ul v-else-if="feedMode === 'submissions' && recentSubmissions.length" class="record-list is-scroll">
+        <li v-for="sub in recentSubmissions" :key="sub.id">
           <a :href="sub.url" target="_blank" rel="noopener noreferrer" class="record-row">
             <span class="verdict mono-num" :class="`v-${sub.verdictShort.toLowerCase()}`">
               {{ sub.verdictShort === 'OTHER' ? sub.verdict.slice(0, 4) : sub.verdictShort }}
@@ -147,30 +163,32 @@ function formatRelative(ms: number) {
         </li>
       </ul>
 
-      <ul v-else-if="feedMode === 'contests' && recentContests.length" class="record-list">
-        <li v-for="c in recentContests.slice(0, 5)" :key="c.contestId">
+      <ul v-else-if="feedMode === 'contests' && upcomingContests.length" class="record-list is-scroll">
+        <li v-for="c in upcomingContests" :key="c.id">
           <a
-            :href="`https://codeforces.com/contest/${c.contestId}`"
+            :href="`https://codeforces.com/contests/${c.id}`"
             target="_blank"
             rel="noopener noreferrer"
             class="record-row"
+            :title="`${c.name} · ${fmtDate(c.startAt)} ${formatStart(c.startAt)}`"
           >
-            <span class="verdict mono-num" :class="c.delta >= 0 ? 'v-ac' : 'v-wa'">{{
-              signed(c.delta)
-            }}</span>
-            <span class="rec-title">{{ c.contestName }}</span>
+            <span class="verdict mono-num v-ac">{{ formatCountdown(c.startAt) }}</span>
+            <span class="rec-title">{{ c.name }}</span>
             <span class="rec-meta mono-num"
-              >#{{ c.rank }} ·
-              <strong :style="{ color: getRatingColor(c.newRating) }">{{
-                c.newRating
-              }}</strong></span
+              >{{ formatStart(c.startAt) }} · {{ formatDuration(c.durationMs) }}</span
             >
           </a>
         </li>
       </ul>
 
       <p v-else class="record-empty">
-        {{ loading ? '正在读取 Codeforces 记录...' : '暂无相关记录' }}
+        {{
+          loading
+            ? '正在读取 Codeforces 记录...'
+            : feedMode === 'contests'
+              ? '暂无已公布的未来比赛'
+              : '暂无相关记录'
+        }}
       </p>
     </div>
 

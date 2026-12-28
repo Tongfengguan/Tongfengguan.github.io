@@ -249,6 +249,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .feed-tabs button.is-active { color: var(--ink); font-weight: 600; border-bottom-color: var(--cherry) }
 .record-row { display: flex; align-items: center; gap: 0.65rem; padding: 0.48rem 0.35rem; border-bottom: 1px dashed var(--line); font-size: 0.83rem; transition: background-color 120ms ease }
 .record-row:hover { background: var(--win-hover) }
+.record-list.is-scroll { max-height: 13.5rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
 .verdict { min-width: 44px; padding: 1px 5px; border-radius: 2px; text-align: center; font-size: 0.71rem; font-weight: 600; background: var(--blue-soft); color: var(--blue-deep) }
 .v-ac { background: var(--mint-soft); color: var(--mint) }
 .v-wa, .v-re, .v-ce { background: var(--cherry-soft); color: var(--cherry) }

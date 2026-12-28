@@ -28,11 +28,25 @@ export interface CfSubmissionItem {
   createdAt: number
   url: string
 }
+export interface CfUpcomingContest {
+  id: number
+  name: string
+  startAt: number
+  durationMs: number
+}
 interface CfCache {
   user: CfUserInfo
   history: CfRatingPoint[]
   submissions: CfSubmissionItem[]
+  upcoming: CfUpcomingContest[]
   savedAt: number
+}
+type RawContest = {
+  id: number
+  name: string
+  phase: string
+  durationSeconds: number
+  startTimeSeconds?: number
 }
 type RawRating = Omit<CfRatingPoint, 'delta' | 'updatedAt'> & { ratingUpdateTimeSeconds: number }
 type RawSubmission = {
@@ -43,7 +57,9 @@ type RawSubmission = {
   problem: { contestId?: number; index: string; name: string; rating?: number }
 }
 
-const CACHE_KEY = 'tfgkk:cf-dashboard:v2'
+const CACHE_KEY = 'tfgkk:cf-dashboard:v3'
+/** 列表展示条数上限：标签计数与实际渲染条数保持一致 */
+export const FEED_LIMIT = 10
 const CACHE_TTL = 15 * 60 * 1000
 const VERDICTS: Record<string, string> = {
   OK: 'AC',
@@ -88,6 +104,7 @@ function getRankMeta(rank?: string | null) {
 const user = ref<CfUserInfo | null>(null)
 const history = ref<CfRatingPoint[]>([])
 const submissions = ref<CfSubmissionItem[]>([])
+const upcoming = ref<CfUpcomingContest[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 let hasFetchedOnce = false
@@ -95,7 +112,9 @@ let hasFetchedOnce = false
 function readCache(): CfCache | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as CfCache | null
-    return c && typeof c === 'object' && c.user && Array.isArray(c.history) ? c : null
+    return c && typeof c === 'object' && c.user && Array.isArray(c.history)
+      ? { ...c, submissions: c.submissions ?? [], upcoming: c.upcoming ?? [] }
+      : null
   } catch {
     return null
   }
@@ -105,6 +124,7 @@ function applyData(c: CfCache) {
   user.value = c.user
   history.value = c.history
   submissions.value = c.submissions
+  upcoming.value = c.upcoming
 }
 
 export function useCodeforces() {
@@ -134,10 +154,11 @@ export function useCodeforces() {
 
     try {
       const h = encodeURIComponent(handle)
-      const [userRes, ratingRes, statusRes] = await Promise.allSettled([
+      const [userRes, ratingRes, statusRes, contestRes] = await Promise.allSettled([
         api<Partial<CfUserInfo>[]>(`user.info?handles=${h}`),
         api<RawRating[]>(`user.rating?handle=${h}`),
         api<RawSubmission[]>(`user.status?handle=${h}&from=1&count=25`),
+        api<RawContest[]>('contest.list?gym=false'),
       ])
       const raw = userRes.status === 'fulfilled' ? userRes.value[0] : undefined
       if (!raw) throw new Error('暂时无法连接至 Codeforces 服务器')
@@ -177,6 +198,18 @@ export function useCodeforces() {
                 }
               })
             : (cached?.submissions ?? []),
+        upcoming:
+          contestRes.status === 'fulfilled'
+            ? contestRes.value
+                .filter(c => c.phase === 'BEFORE' && c.startTimeSeconds)
+                .map(c => ({
+                  id: c.id,
+                  name: c.name,
+                  startAt: c.startTimeSeconds! * 1000,
+                  durationMs: c.durationSeconds * 1000,
+                }))
+                .sort((a, b) => a.startAt - b.startAt)
+            : (cached?.upcoming ?? []),
         savedAt: Date.now(),
       }
       applyData(next)
@@ -210,8 +243,10 @@ export function useCodeforces() {
     error,
     rankMeta: computed(() => getRankMeta(user.value?.rank)),
     maxRankMeta: computed(() => getRankMeta(user.value?.maxRank)),
-    recentContests: computed(() => [...history.value].reverse().slice(0, 6)),
-    recentSubmissions: computed(() => submissions.value.slice(0, 12)),
+    upcomingContests: computed(() =>
+      upcoming.value.filter(c => c.startAt > Date.now()).slice(0, FEED_LIMIT)
+    ),
+    recentSubmissions: computed(() => submissions.value.slice(0, FEED_LIMIT)),
     recentAcCount: computed(() => submissions.value.filter(s => s.verdictShort === 'AC').length),
     refresh: () => load(true),
   }
