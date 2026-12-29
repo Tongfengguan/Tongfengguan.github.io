@@ -44,17 +44,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
+          set -euo pipefail
           # Build outputs directly to docs/ folder
           # Commit back to main so GitHub Pages can serve from main/docs
+          # run: 执行命令，失败时把命令与输出写成 annotation（运行页面公开可见，便于排错）
+          run() {
+            local out
+            if ! out=$("$@" 2>&1); then
+              echo "::error title=git failed::$* => $(printf '%s' "$out" | tr '\n' ' ' | tail -c 900)"
+              return 1
+            fi
+            printf '%s\n' "$out"
+          }
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs public/data
-          if git commit -m "chore: sync CF data & deploy docs from CI [skip ci]"; then
-            # npm install 可能改动 package-lock.json 等未提交文件，丢弃后再 rebase
-            git reset --hard HEAD
-            git pull --rebase origin main
-            git push origin HEAD:main
-          else
+          run git add docs public/data
+          if git diff --cached --quiet; then
             echo "No changes to commit"
+            exit 0
           fi
+          run git commit -m "chore: sync CF data & deploy docs from CI [skip ci]"
+          # npm install 可能改动 package-lock.json 等文件，丢弃未提交改动后再同步远端
+          git reset --hard HEAD
+          for i in 1 2 3; do
+            if run git push origin HEAD:main; then exit 0; fi
+            run git fetch origin main
+            run git rebase origin/main
+          done
+          exit 1
