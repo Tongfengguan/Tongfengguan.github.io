@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+﻿name: Deploy to GitHub Pages
 
 permissions:
   contents: write
@@ -7,7 +7,7 @@ on:
   push:
     branches:
       - main
-  # 每小时同步一次 Codeforces 数据（生成 public/data/cf.json 后重新构建）
+  # 姣忓皬鏃跺悓姝ヤ竴娆?Codeforces 鏁版嵁锛堢敓鎴?public/data/cf.json 鍚庨噸鏂版瀯寤猴級
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -21,13 +21,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: true
           fetch-depth: 0
 
       - name: Use Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
@@ -47,7 +47,7 @@ jobs:
           set -euo pipefail
           # Build outputs directly to docs/ folder
           # Commit back to main so GitHub Pages can serve from main/docs
-          # run: 执行命令，失败时把命令与输出写成 annotation（运行页面公开可见，便于排错）
+          # run: 鎵ц鍛戒护锛屽け璐ユ椂鎶婂懡浠や笌杈撳嚭鍐欐垚 annotation锛堣繍琛岄〉闈㈠叕寮€鍙锛屼究浜庢帓閿欙級
           run() {
             local out
             if ! out=$("$@" 2>&1); then
@@ -64,7 +64,7 @@ jobs:
             exit 0
           fi
           run git commit -m "chore: sync CF data & deploy docs from CI [skip ci]"
-          # npm install 可能改动 package-lock.json 等文件，丢弃未提交改动后再同步远端
+          # npm install 鍙兘鏀瑰姩 package-lock.json 绛夋枃浠讹紝涓㈠純鏈彁浜ゆ敼鍔ㄥ悗鍐嶅悓姝ヨ繙绔?
           git reset --hard HEAD
           for i in 1 2 3; do
             if run git push origin HEAD:main; then exit 0; fi
