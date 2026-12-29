@@ -51,6 +51,8 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs public/data
           if git commit -m "chore: sync CF data & deploy docs from CI [skip ci]"; then
+            # npm install 可能改动 package-lock.json 等未提交文件，丢弃后再 rebase
+            git reset --hard HEAD
             git pull --rebase origin main
             git push origin HEAD:main
           else
